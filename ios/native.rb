@@ -1,8 +1,8 @@
-# :podspec pins an unreleased native SDK build: iOS master with the custom report APIs
-# (custom build PR 8523). Remove it once those APIs are in a release.
+# :podspec is the 19.15.0 release's own podspec: that release isn't on CocoaPods trunk,
+# so the version alone can't be resolved. Remove it once trunk has the pinned version.
 $luciq= {
-  :version => '19.14.0',
-  :podspec => 'https://ios-releases.luciq.ai/custom/pr-8523/19.14.0/Luciq.podspec',
+  :version => '19.15.0',
+  :podspec => 'https://raw.githubusercontent.com/luciqai/luciq-ios-sdk/19.15.0/Luciq.podspec',
 }
 
 # SwiftPM source for the native Luciq SDK (product `Luciq`).
@@ -17,7 +17,7 @@ def luciq_spm_enabled?
 end
 
 # The custom podspec to link instead of the pinned CocoaPods version: `$luciq[:podspec]`,
-# or another unreleased build, e.g. a snapshot of a feature branch:
+# or an unreleased build, e.g. a snapshot of a feature branch:
 #   LUCIQ_IOS_PODSPEC=https://ios-releases.luciq.ai/custom/<branch>/<version>/Luciq.podspec pod install
 # A local path to a .podspec file works too. It wins over SwiftPM, which only has releases.
 def luciq_custom_podspec

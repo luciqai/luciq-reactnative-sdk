@@ -10,6 +10,12 @@
 
 - **Report categories scope**: Add `BugReporting.setReportCategoriesScope(identifiers)` to limit the report categories users see to the given dashboard identifiers; pass `null` or `[]` to show all categories again. Call it after `Luciq.init`: calls made before that, or while the SDK is disabled, are ignored. ([#78](https://github.com/luciqai/luciq-reactnative-sdk/pull/78))
 
+### Changed
+
+- Bump Luciq iOS SDK to v19.15.0 ([#78](https://github.com/luciqai/luciq-reactnative-sdk/pull/78)). [See release notes](https://github.com/luciqai/luciq-ios-sdk/releases/tag/19.15.0).
+
+- Bump Luciq Android SDK to v19.17.0 ([#78](https://github.com/luciqai/luciq-reactnative-sdk/pull/78)). [See release notes](https://github.com/luciqai/luciq-android-sdk/releases/tag/v19.17.0).
+
 ### Fixed
 
 - Fix `Luciq.onReportSubmitHandler` never being called on Android: the native module sent the event under a different name than the one the JS handler listens to. ([#78](https://github.com/luciqai/luciq-reactnative-sdk/pull/78))
