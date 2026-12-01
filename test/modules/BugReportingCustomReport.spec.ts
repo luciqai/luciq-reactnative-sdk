@@ -112,15 +112,17 @@ describe('BugReporting custom report APIs', () => {
       },
     );
 
-    it('should reject with LCQ_INVALID_ARGUMENT for an unknown report type without calling native', async () => {
-      const promise = BugReporting.getReportConfiguration(
-        'not-a-report-type' as unknown as ReportType,
-      );
+    // 'bug' is a member name, not a value: the enum's reverse mapping must not let it through.
+    it.each(['not-a-report-type', 'bug'])(
+      'should reject with LCQ_INVALID_ARGUMENT for the unknown report type %s without calling native',
+      async (type) => {
+        const promise = BugReporting.getReportConfiguration(type as unknown as ReportType);
 
-      await expect(promise).rejects.toBeInstanceOf(LuciqInvalidArgumentError);
-      await expect(promise).rejects.toMatchObject({ code: LCQ_INVALID_ARGUMENT });
-      expect(NativeBugReporting.getReportConfiguration).not.toBeCalled();
-    });
+        await expect(promise).rejects.toBeInstanceOf(LuciqInvalidArgumentError);
+        await expect(promise).rejects.toMatchObject({ code: LCQ_INVALID_ARGUMENT });
+        expect(NativeBugReporting.getReportConfiguration).not.toBeCalled();
+      },
+    );
   });
 
   describe('submitReport', () => {

@@ -356,7 +356,7 @@ export const setProactiveReportingConfigurations = (config: ProactiveReportingCo
 };
 
 const isKnownReportType = (type: unknown): type is ReportType =>
-  Object.values(ReportType).includes(type as ReportType);
+  [ReportType.bug, ReportType.feedback, ReportType.question].includes(type as ReportType);
 
 /**
  * Limits the report categories users see to the ones with these identifiers
