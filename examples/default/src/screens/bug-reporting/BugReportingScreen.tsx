@@ -236,28 +236,12 @@ export const BugReportingScreen: React.FC<
           testID="id_user_consent"
         />
 
-        <Divider my={5} />
-
-        <Section title="Custom reports">
-          <ListTile
-            title="Report Categories Scope"
-            subtitle="setReportCategoriesScope"
-            onPress={() => navigation.navigate('CategoriesScope')}
-            testID="id_categories_scope"
-          />
-          <ListTile
-            title="Report Configuration"
-            subtitle="getReportConfiguration"
-            onPress={() => navigation.navigate('ReportConfiguration')}
-            testID="id_report_configuration"
-          />
-          <ListTile
-            title="Submit Custom Report"
-            subtitle="submitReport"
-            onPress={() => navigation.navigate('CustomReport')}
-            testID="id_custom_report"
-          />
-        </Section>
+        <ListTile
+          title="Custom Report"
+          subtitle="Categories scope, report configuration, submitReport"
+          onPress={() => navigation.navigate('CustomReport')}
+          testID="id_custom_report"
+        />
 
         <Divider my={5} />
 

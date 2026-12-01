@@ -3,6 +3,7 @@ import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { BugReportingScreen } from '../screens/bug-reporting/BugReportingScreen';
+import { CustomReportScreen } from '../screens/bug-reporting/CustomReportScreen';
 import {
   BugReportingStateScreen,
   type BugReportingStateScreenProp,
@@ -32,12 +33,6 @@ import {
   type RepliesStateScreenProp,
 } from '../screens/bug-reporting/RepliesStateScreen';
 import { UserConsentScreen } from '../screens/bug-reporting/UserConsentScreen';
-import { CategoriesScopeScreen } from '../screens/bug-reporting/CategoriesScopeScreen';
-import { ReportConfigurationScreen } from '../screens/bug-reporting/ReportConfigurationScreen';
-import {
-  CustomReportScreen,
-  type CustomReportScreenProp,
-} from '../screens/bug-reporting/CustomReportScreen';
 import { CrashReportingScreen } from '../screens/CrashReportingScreen';
 import {
   CrashReportingStateScreen,
@@ -109,6 +104,7 @@ export type HomeStackParamList = {
 
   // Bug Reporting //
   BugReporting: undefined;
+  CustomReport: undefined;
   BugReportingState: BugReportingStateScreenProp;
   ExtendedBugReportState: ExtendedBugReportStateScreenProp;
   BugReportingTypes: BugReportingTypesScreenProp;
@@ -119,9 +115,6 @@ export type HomeStackParamList = {
   ViewHierarchy: ViewHierarchyScreenProp;
   RepliesState: RepliesStateScreenProp;
   UserConsent: undefined;
-  CategoriesScope: undefined;
-  ReportConfiguration: undefined;
-  CustomReport: CustomReportScreenProp | undefined;
 
   // Crash Reporting //
   CrashReporting: undefined;
@@ -183,6 +176,11 @@ export const HomeStackNavigator: React.FC = () => {
         options={{ title: 'Bug Reporting' }}
       />
       <HomeStack.Screen
+        name="CustomReport"
+        component={CustomReportScreen}
+        options={{ title: 'Custom Report' }}
+      />
+      <HomeStack.Screen
         name="BugReportingState"
         component={BugReportingStateScreen}
         options={{ title: 'Bug Reporting State' }}
@@ -231,21 +229,6 @@ export const HomeStackNavigator: React.FC = () => {
         name="UserConsent"
         component={UserConsentScreen}
         options={{ title: 'User Consent' }}
-      />
-      <HomeStack.Screen
-        name="CategoriesScope"
-        component={CategoriesScopeScreen}
-        options={{ title: 'Report Categories Scope' }}
-      />
-      <HomeStack.Screen
-        name="ReportConfiguration"
-        component={ReportConfigurationScreen}
-        options={{ title: 'Report Configuration' }}
-      />
-      <HomeStack.Screen
-        name="CustomReport"
-        component={CustomReportScreen}
-        options={{ title: 'Submit Custom Report' }}
       />
 
       {/* Crash Reporting */}
