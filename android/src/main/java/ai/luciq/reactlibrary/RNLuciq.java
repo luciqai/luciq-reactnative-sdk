@@ -6,6 +6,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.VisibleForTesting;
 
 import com.facebook.react.ReactActivity;
+import com.facebook.react.ReactFragment;
 import com.facebook.react.bridge.ReadableMap;
 import ai.luciq.apm.APM;
 import ai.luciq.library.Luciq;
@@ -162,6 +163,45 @@ public class RNLuciq {
         } catch (Exception e) {
             LuciqRNLogger.e(LuciqRNDebugTags.CORE, "[registerReactActivityAsHost] failed", e);
         }
+        registerReactFragmentAsHost();
+    }
+
+    /**
+     * Declares {@link ReactFragment} as a Fragment that shows React Native screens inside native
+     * Activities, so while one is visible its Activity shows React Native routes, and taps on it are
+     * React Native steps. It does not turn hybrid mode on by itself. Older native SDKs lack it.
+     */
+    @VisibleForTesting
+    public void registerReactFragmentAsHost() {
+        try {
+            InternalCore._registerCrossPlatformHostFragments(Platform.RN, ReactFragment.class);
+            LuciqRNLogger.d(LuciqRNDebugTags.CORE, "[registerReactFragmentAsHost] ReactFragment registered");
+        } catch (NoSuchMethodError | NoClassDefFoundError e) {
+            LuciqRNLogger.w(LuciqRNDebugTags.CORE, "[registerReactFragmentAsHost] needs a newer native Luciq SDK; ignored");
+        } catch (Exception e) {
+            LuciqRNLogger.e(LuciqRNDebugTags.CORE, "[registerReactFragmentAsHost] failed", e);
+        }
+    }
+
+    /**
+     * Declares React Native's own containers in an app whose native side started Luciq, like the
+     * Flutter plugin does for FlutterActivity and FlutterFragment: hybrid mode on, so a native
+     * Activity that only embeds a ReactFragment is still a native screen; ReactActivity (subclasses
+     * included) a React Native screen; ReactFragment React Native content inside a native Activity.
+     * Classes the app already registered keep their registration.
+     */
+    @VisibleForTesting
+    public void registerReactHostsForNativeApp() {
+        try {
+            InternalCore._enableHybridMode();
+        } catch (NoSuchMethodError | NoClassDefFoundError e) {
+            LuciqRNLogger.w(LuciqRNDebugTags.CORE, "[registerReactHostsForNativeApp] needs a newer native Luciq SDK; ignored");
+            return;
+        } catch (Exception e) {
+            LuciqRNLogger.e(LuciqRNDebugTags.CORE, "[registerReactHostsForNativeApp] failed", e);
+            return;
+        }
+        registerReactActivityAsHost();
     }
 
     @VisibleForTesting

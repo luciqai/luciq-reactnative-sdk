@@ -25,6 +25,7 @@ import ai.luciq.reactlibrary.util.GlobalMocks;
 import ai.luciq.reactlibrary.util.MockReflected;
 
 import com.facebook.react.ReactActivity;
+import com.facebook.react.ReactFragment;
 
 import org.junit.After;
 import org.junit.Before;
@@ -122,6 +123,18 @@ public class RNLuciqTest {
             sut.registerReactActivityAsHost();
 
             mInternalCore.verify(() -> InternalCore._registerCrossPlatformHosts(Platform.RN, ReactActivity.class));
+            mInternalCore.verify(() -> InternalCore._registerCrossPlatformHostFragments(Platform.RN, ReactFragment.class));
+        }
+    }
+
+    @Test
+    public void testRegisterReactHostsForNativeAppEnablesHybridModeAndDeclaresReactContainers() {
+        try (MockedStatic<InternalCore> mInternalCore = mockStatic(InternalCore.class)) {
+            sut.registerReactHostsForNativeApp();
+
+            mInternalCore.verify(InternalCore::_enableHybridMode);
+            mInternalCore.verify(() -> InternalCore._registerCrossPlatformHosts(Platform.RN, ReactActivity.class));
+            mInternalCore.verify(() -> InternalCore._registerCrossPlatformHostFragments(Platform.RN, ReactFragment.class));
         }
     }
 

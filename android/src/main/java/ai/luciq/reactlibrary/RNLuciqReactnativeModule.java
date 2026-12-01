@@ -231,7 +231,8 @@ public class RNLuciqReactnativeModule extends NativeLuciqSpec {
      * Unlike {@link #init}, it never builds the SDK, so it leaves the native app's configuration
      * alone: no second {@code Luciq.Builder}, and no change to the native log level, secure flag or
      * APM hot launches. It only installs what React Native screens need from the native side: the
-     * touched-view extractor that labels RN taps.
+     * touched-view extractor that labels RN taps, and React Native's own containers as hosts
+     * (hybrid mode on, {@code ReactActivity} and {@code ReactFragment} declared as React Native).
      *
      * It never sets the React Native platform, and {@code RNLuciqReactnativePackage} skips it too when
      * the native app already started Luciq, so the native app's screens keep their native platform.
@@ -255,6 +256,7 @@ public class RNLuciqReactnativeModule extends NativeLuciqSpec {
                         return;
                     }
                     InstabugCore.setTouchedViewExtractorExtension(new RNTouchedViewExtractor());
+                    RNLuciq.getInstance().registerReactHostsForNativeApp();
                     LuciqRNLogger.d(LuciqRNDebugTags.CORE, "[attachToNativeApp] attached to the SDK started by the native app");
                 } catch (Exception e) {
                     LuciqRNLogger.e(LuciqRNDebugTags.CORE, "[attachToNativeApp] failed", e);
