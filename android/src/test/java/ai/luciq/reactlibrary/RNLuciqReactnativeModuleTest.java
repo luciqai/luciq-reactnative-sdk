@@ -14,13 +14,18 @@ import com.facebook.react.bridge.WritableArray;
 import com.facebook.react.bridge.WritableMap;
 import ai.luciq.library.Feature;
 import ai.luciq.library.Luciq;
+import ai.luciq.library.core.InstabugCore;
+import ai.luciq.reactlibrary.utils.RNTouchedViewExtractor;
 import ai.luciq.library.LuciqColorTheme;
 import ai.luciq.library.LuciqCustomTextPlaceHolder;
 import ai.luciq.library.IssueType;
 import ai.luciq.library.ReproConfigurations;
 import ai.luciq.library.ReproMode;
 import ai.luciq.library.internal.crossplatform.CoreFeature;
+import ai.luciq.library.Platform;
 import ai.luciq.library.internal.crossplatform.InternalCore;
+import com.facebook.react.ReactActivity;
+import com.facebook.react.ReactFragment;
 import ai.luciq.library.featuresflags.model.LuciqFeatureFlag;
 import ai.luciq.library.featuresflags.model.LuciqFeatureFlag;
 import ai.luciq.library.internal.module.LuciqLocale;
@@ -59,6 +64,8 @@ import static org.mockito.Matchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockConstruction;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
+import static org.junit.Assert.assertEquals;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -788,6 +795,36 @@ public class RNLuciqReactnativeModuleTest {
             // then
             verify(Luciq.class, times(1));
             Luciq.setTheme(mockTheme);
+        }
+    }
+
+    @Test
+    public void givenNativeAppStartedLuciq_whenAttachToNativeApp_thenInstallsTapExtractorWithoutBuilding() {
+        mockLuciq.when(Luciq::isBuilt).thenReturn(true);
+        try (MockedStatic<InstabugCore> mockCore = mockStatic(InstabugCore.class);
+             MockedStatic<InternalCore> mInternalCore = mockStatic(InternalCore.class);
+             MockedConstruction<Luciq.Builder> builders = mockConstruction(Luciq.Builder.class)) {
+
+            rnModule.attachToNativeApp("debug");
+
+            mockCore.verify(() -> InstabugCore.setTouchedViewExtractorExtension(any(RNTouchedViewExtractor.class)));
+            mInternalCore.verify(InternalCore::_enableHybridMode);
+            mInternalCore.verify(() -> InternalCore._registerCrossPlatformHosts(Platform.RN, ReactActivity.class));
+            mInternalCore.verify(() -> InternalCore._registerCrossPlatformHostFragments(Platform.RN, ReactFragment.class));
+            assertEquals(0, builders.constructed().size());
+        }
+    }
+
+    @Test
+    public void givenNativeAppDidNotStartLuciq_whenAttachToNativeApp_thenDoesNothingNative() {
+        mockLuciq.when(Luciq::isBuilt).thenReturn(false);
+        try (MockedStatic<InstabugCore> mockCore = mockStatic(InstabugCore.class);
+             MockedConstruction<Luciq.Builder> builders = mockConstruction(Luciq.Builder.class)) {
+
+            rnModule.attachToNativeApp("error");
+
+            mockCore.verify(() -> InstabugCore.setTouchedViewExtractorExtension(any()), never());
+            assertEquals(0, builders.constructed().size());
         }
     }
 
