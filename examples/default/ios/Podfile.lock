@@ -1734,7 +1734,7 @@ PODS:
     - DoubleConversion
     - glog
     - hermes-engine
-    - Luciq
+    - Luciq (= 19.15.0)
     - RCT-Folly (= 2024.01.01.00)
     - RCTRequired
     - RCTTypeSafety
@@ -2280,7 +2280,7 @@ SPEC CHECKSUMS:
   ReactCommon: 36d48f542b4010786d6b2bcee615fe5f906b7105
   RNCClipboard: 65367ee0429c61ea5cb9d819921877730d59b039
   RNGestureHandler: 16ef3dc2d7ecb09f240f25df5255953c4098819b
-  RNLuciq: 74e17b20d93d41182b1e6e442a69d02d17c70946
+  RNLuciq: abd49251c25d72904ebfea2eea10d5e78957f330
   RNReanimated: f9abf36c3dae792c600f26a6107d0daa37eaeacf
   RNScreens: 74536418fef8086457d39df36a55b36efd5329c9
   RNSVG: 030717ff82ea8f2117347c2fcf52a2d1eafba9ba
@@ -2288,6 +2288,6 @@ SPEC CHECKSUMS:
   SocketRocket: abac6f5de4d4d62d24e11868d7a2f427e0ef940d
   Yoga: 055f92ad73f8c8600a93f0e25ac0b2344c3b07e6
 
-PODFILE CHECKSUM: c8379b8d2a2bb685ada164fba280cf03ef6399ed
+PODFILE CHECKSUM: 4ba3558070a05fe79257a5b2de61ae70daa098a7
 
 COCOAPODS: 1.16.2

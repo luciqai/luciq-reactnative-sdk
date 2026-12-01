@@ -40,10 +40,10 @@ end
 
 target 'LuciqExample' do
   config = use_native_modules!
-
-  # Native SDK build from a podspec instead of CocoaPods trunk: the one pinned in ios/native.rb, or
-  #   LUCIQ_IOS_PODSPEC=https://ios-releases.luciq.ai/custom/<branch>/<version>/Luciq.podspec pod install
-  use_luciq! if luciq_custom_podspec
+  # This Luciq release isn't on CocoaPods trunk: link its own podspec (SwiftPM doesn't need it).
+  unless luciq_spm_enabled? && ENV['USE_FRAMEWORKS'] == 'dynamic'
+    pod 'Luciq', :podspec => "https://raw.githubusercontent.com/luciqai/luciq-ios-sdk/#{$luciq[:version]}/Luciq.podspec"
+  end
   rn_maps_path = '../node_modules/react-native-maps'
   pod 'react-native-google-maps', :path => rn_maps_path
   # XCFramework from local extracted folder
