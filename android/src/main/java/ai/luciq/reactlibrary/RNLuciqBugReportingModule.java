@@ -624,8 +624,19 @@ public class RNLuciqBugReportingModule extends NativeLuciqBugReportingSpec {
                     LuciqRNLogger.d(LuciqRNDebugTags.BUG_REPORTING, "[getReportConfiguration] called reportType=" + reportType);
                     BugReporting.getReportConfiguration(ArgsRegistry.reportTypes.get(reportType), new OnReportConfigurationReadyCallback() {
                         @Override
-                        public void onReady(@Nullable ReportConfiguration configuration) {
-                            promise.resolve(configuration == null ? null : toMap(configuration));
+                        public void onReady(@Nullable final ReportConfiguration configuration) {
+                            // The SDK answers on the main thread; a large category tree takes a while to map.
+                            getReactApplicationContext().runOnNativeModulesQueueThread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    try {
+                                        promise.resolve(configuration == null ? null : toMap(configuration));
+                                    } catch (Exception e) {
+                                        LuciqRNLogger.e(LuciqRNDebugTags.BUG_REPORTING, "[getReportConfiguration] failed", e);
+                                        promise.resolve(null);
+                                    }
+                                }
+                            });
                         }
                     });
                 } catch (Exception e) {

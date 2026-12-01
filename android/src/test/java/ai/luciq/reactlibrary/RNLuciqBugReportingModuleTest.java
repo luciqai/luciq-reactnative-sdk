@@ -654,6 +654,11 @@ public class RNLuciqBugReportingModuleTest {
     }
 
     private Object resolvedConfiguration(ReportConfiguration configuration) {
+        // The configuration is mapped on the native modules thread: run that work in place.
+        doAnswer(invocation -> {
+            invocation.<Runnable>getArgument(0).run();
+            return null;
+        }).when(reactContext).runOnNativeModulesQueueThread(any());
         mockBugReporting.when(() -> BugReporting.getReportConfiguration(eq(BugReporting.ReportType.BUG), any()))
                 .thenAnswer(invocation -> {
                     invocation.getArgument(1, OnReportConfigurationReadyCallback.class).onReady(configuration);
