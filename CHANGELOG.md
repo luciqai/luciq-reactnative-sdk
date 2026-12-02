@@ -12,7 +12,7 @@
 
 ### Changed
 
-- Bump Luciq iOS SDK to v19.15.0 ([#78](https://github.com/luciqai/luciq-reactnative-sdk/pull/78)). [See release notes](https://github.com/luciqai/luciq-ios-sdk/releases/tag/19.15.0).
+- Bump Luciq iOS SDK to v19.15.0 ([#78](https://github.com/luciqai/luciq-reactnative-sdk/pull/78)). [See release notes](https://github.com/luciqai/luciq-ios-sdk/releases/tag/19.15.0). This version is not on CocoaPods trunk: add `require_relative '../node_modules/@luciq/react-native/ios/native'` at the top of your `ios/Podfile` and `use_luciq!` inside your app target, then run `pod install`. Swift Package Manager users need no change.
 
 - Bump Luciq Android SDK to v19.17.0 ([#78](https://github.com/luciqai/luciq-reactnative-sdk/pull/78)). [See release notes](https://github.com/luciqai/luciq-android-sdk/releases/tag/v19.17.0).
 
