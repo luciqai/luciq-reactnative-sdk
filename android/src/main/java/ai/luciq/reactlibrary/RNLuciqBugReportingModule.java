@@ -667,7 +667,11 @@ public class RNLuciqBugReportingModule extends NativeLuciqBugReportingSpec {
                         BugReporting.submitReport(customReport, new OnCustomReportResultCallback() {
                             @Override
                             public void onResult(CustomReportResult result) {
-                                promise.resolve(toMap(result));
+                                try {
+                                    promise.resolve(toMap(result));
+                                } catch (Exception e) {
+                                    resolveSubmitFailure(promise, e);
+                                }
                             }
                         });
                     } catch (Exception e) {

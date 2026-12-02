@@ -574,6 +574,15 @@ public class RNLuciqBugReportingModuleTest {
     }
 
     @Test
+    public void givenResultThatCannotBeMapped$submitReport_whenResult_thenShouldResolveUnavailable() {
+        CustomReportResult.Invalid broken = mock(CustomReportResult.Invalid.class);
+        when(broken.getErrors()).thenThrow(new RuntimeException("boom"));
+
+        assertEquals(JavaOnlyMap.of("status", "notSent", "notSentReason", "unavailable", "errors", new JavaOnlyArray()),
+                submitted(new JavaOnlyMap(), broken));
+    }
+
+    @Test
     public void givenUnknownType$submitReport_whenQuery_thenShouldResolveUnavailable() {
         assertEquals(JavaOnlyMap.of("status", "notSent", "notSentReason", "unavailable", "errors", new JavaOnlyArray()),
                 resolved(promise -> bugReportingModule.submitReport("notAReportType", new JavaOnlyMap(), promise)));
