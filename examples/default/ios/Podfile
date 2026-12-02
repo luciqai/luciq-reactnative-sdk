@@ -40,6 +40,8 @@ end
 
 target 'LuciqExample' do
   config = use_native_modules!
+  # Links the Luciq iOS release this package pins, which isn't on CocoaPods trunk.
+  use_luciq!
   rn_maps_path = '../node_modules/react-native-maps'
   pod 'react-native-google-maps', :path => rn_maps_path
   # XCFramework from local extracted folder

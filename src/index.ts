@@ -62,4 +62,11 @@ export type {
   LuciqErrorBoundaryFallbackProps,
 } from './components/LuciqErrorBoundary';
 
+// Custom reports
+export * from './models/CustomReportResult';
+export * from './models/ReportConfiguration';
+export { ReportScreenshot } from './models/CustomReport';
+export type { CustomReport } from './models/CustomReport';
+export { LCQ_INVALID_ARGUMENT, LuciqInvalidArgumentError } from './utils/LuciqErrors';
+
 export default Luciq;

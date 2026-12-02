@@ -1,4 +1,7 @@
-$luciq= { :version => '19.13.0' }
+$luciq= { :version => '19.15.0' }
+# This version isn't on CocoaPods trunk: an app links it by calling `use_luciq!` in its
+# Podfile, which takes the release's own podspec. Remove once trunk has the pinned version.
+$luciq[:podspec] = "https://raw.githubusercontent.com/luciqai/luciq-ios-sdk/#{$luciq[:version]}/Luciq.podspec"
 
 # SwiftPM source for the native Luciq SDK (product `Luciq`).
 $luciq_spm = {
@@ -42,13 +45,16 @@ def use_luciq! (spec = nil)
     spm_requested = false
   end
 
+  # From an app's Podfile with SwiftPM on: the library's podspec registers the package.
+  return $luciq if spm_requested && !spec && respond_to?(:spm_dependency, true)
+
   # CocoaPods by default; SwiftPM only when opted in and supported.
   if spm_requested && add_luciq_spm_dependency!(spec)
     Pod::UI.puts "[Luciq] Linking native SDK #{version} via SwiftPM".green
   else
     Pod::UI.puts "[Luciq] Linking native SDK #{version} via CocoaPods".green
     if (!spec)
-      pod 'Luciq', version
+      $luciq[:podspec] ? pod('Luciq', :podspec => $luciq[:podspec]) : pod('Luciq', version)
     else
       spec.dependency 'Luciq', version
     end
