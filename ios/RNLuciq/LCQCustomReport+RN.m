@@ -67,6 +67,7 @@ static NSString *LCQRNEmailRequirementName(LCQReportEmailRequirement requirement
     return @"optional";
 }
 
+// The SDK declares every string below non-null; a nil one would throw in a dictionary literal, so each falls back to @"".
 static NSDictionary *LCQRNCategoryDictionary(LCQReportConfigurationCategory *category);
 
 static NSArray *LCQRNCategoryDictionaries(NSArray<LCQReportConfigurationCategory *> *categories) {
@@ -82,10 +83,10 @@ static NSDictionary *LCQRNCategoryDictionary(LCQReportConfigurationCategory *cat
     for (LCQReportConfigurationField *field in category.fields) {
         NSMutableArray *options = [NSMutableArray array];
         for (LCQReportConfigurationFieldOption *option in field.options) {
-            [options addObject:@{@"key": option.key, @"label": option.label}];
+            [options addObject:@{@"key": option.key ?: @"", @"label": option.label ?: @""}];
         }
         [fields addObject:@{
-            @"key": field.key,
+            @"key": field.key ?: @"",
             @"type": LCQRNFieldTypeName(field.type),
             @"label": field.label ?: [NSNull null],
             @"placeholder": field.placeholder ?: [NSNull null],
@@ -94,8 +95,8 @@ static NSDictionary *LCQRNCategoryDictionary(LCQReportConfigurationCategory *cat
         }];
     }
     return @{
-        @"identifier": category.identifier,
-        @"title": category.title,
+        @"identifier": category.identifier ?: @"",
+        @"title": category.title ?: @"",
         @"description": category.categoryDescription ?: [NSNull null],
         @"leaf": @(category.isLeaf),
         @"children": LCQRNCategoryDictionaries(category.children),
@@ -165,7 +166,7 @@ static NSDictionary *LCQRNCategoryDictionary(LCQReportConfigurationCategory *cat
     NSMutableArray *consents = [NSMutableArray array];
     for (LCQReportConsent *consent in requirements.consents) {
         [consents addObject:@{
-            @"key": consent.key,
+            @"key": consent.key ?: @"",
             @"description": consent.consentDescription ?: [NSNull null],
             @"mandatory": @(consent.isMandatory),
             @"checkedByDefault": @(consent.isCheckedByDefault),
@@ -173,7 +174,7 @@ static NSDictionary *LCQRNCategoryDictionary(LCQReportConfigurationCategory *cat
     }
     NSMutableArray *extendedFields = [NSMutableArray array];
     for (LCQReportExtendedField *field in requirements.extendedFields) {
-        [extendedFields addObject:@{@"id": field.identifier, @"label": field.title, @"required": @(field.isRequired)}];
+        [extendedFields addObject:@{@"id": field.identifier ?: @"", @"label": field.title ?: @"", @"required": @(field.isRequired)}];
     }
     return @{
         @"categories": LCQRNCategoryDictionaries(self.categories),

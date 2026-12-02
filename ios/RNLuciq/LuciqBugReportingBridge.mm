@@ -285,7 +285,12 @@ RCT_EXPORT_METHOD(getReportConfiguration:(LCQBugReportingReportType)type
                   reject:(RCTPromiseRejectBlock)reject) {
     [LuciqRNLogger d:[LuciqRNDebugTags bugReporting] format:@"[getReportConfiguration] called type=%ld", (long)type];
     [LCQBugReporting getReportConfigurationForType:type completion:^(LCQReportConfiguration *configuration) {
-        resolve([configuration lcq_dictionaryRepresentation]);
+        @try {
+            resolve([configuration lcq_dictionaryRepresentation]);
+        } @catch (NSException *exception) {
+            [LuciqRNLogger e:[LuciqRNDebugTags bugReporting] format:@"[getReportConfiguration] failed: %@", exception.name];
+            resolve(nil);
+        }
     }];
 }
 
@@ -295,10 +300,23 @@ RCT_EXPORT_METHOD(submitReport:(LCQBugReportingReportType)type
                   reject:(RCTPromiseRejectBlock)reject) {
     // The report is user content; log only its type.
     [LuciqRNLogger d:[LuciqRNDebugTags bugReporting] format:@"[submitReport] called type=%ld", (long)type];
-    [LCQBugReporting submitReport:[LCQCustomReport lcq_reportWithType:type dictionary:report]
-                       completion:^(LCQCustomReportResult *result) {
-        resolve([result lcq_dictionaryRepresentation]);
-    }];
+    // Only the exception's name is logged: its reason could quote the report.
+    void (^resolveFailure)(NSException *) = ^(NSException *exception) {
+        [LuciqRNLogger e:[LuciqRNDebugTags bugReporting] format:@"[submitReport] failed: %@", exception.name];
+        resolve(@{@"status": @"notSent", @"notSentReason": @"unavailable", @"errors": @[]});
+    };
+    @try {
+        [LCQBugReporting submitReport:[LCQCustomReport lcq_reportWithType:type dictionary:report]
+                           completion:^(LCQCustomReportResult *result) {
+            @try {
+                resolve([result lcq_dictionaryRepresentation]);
+            } @catch (NSException *exception) {
+                resolveFailure(exception);
+            }
+        }];
+    } @catch (NSException *exception) {
+        resolveFailure(exception);
+    }
 }
 
 @synthesize description;

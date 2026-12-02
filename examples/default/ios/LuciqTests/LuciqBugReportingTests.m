@@ -575,4 +575,64 @@ static NSDictionary *LCQRealDictionaryRepresentation(Class cls, id mock) {
   [self waitForExpectationsWithTimeout:1 handler:nil];
 }
 
+- (void)testgivenNilStrings$lcq_dictionaryRepresentation_thenShouldUseEmptyStringsInsteadOfThrowing {
+  // The SDK declares these strings non-null; if one is nil anyway, the mapping must not throw.
+  LCQReportConfigurationField *field = [self fieldWithKey:nil type:LCQReportConfigurationFieldTypeDropdown label:nil placeholder:nil required:NO options:@[
+    [self optionWithKey:nil label:nil]]];
+  LCQReportConfigurationCategory *category = [self categoryWithIdentifier:nil title:nil description:nil children:@[] fields:@[field]];
+  LCQReportConsent *consent = OCMClassMock([LCQReportConsent class]);
+  LCQReportExtendedField *extendedField = OCMClassMock([LCQReportExtendedField class]);
+  LCQReportRequirements *requirements = OCMClassMock([LCQReportRequirements class]);
+  OCMStub([requirements consents]).andReturn(@[consent]);
+  OCMStub([requirements extendedFields]).andReturn(@[extendedField]);
+  LCQReportConfiguration *configuration = OCMClassMock([LCQReportConfiguration class]);
+  OCMStub([configuration categories]).andReturn(@[category]);
+  OCMStub([configuration requirements]).andReturn(requirements);
+
+  NSDictionary *dictionary = LCQRealDictionaryRepresentation([LCQReportConfiguration class], configuration);
+
+  NSDictionary *mappedCategory = dictionary[@"categories"][0];
+  XCTAssertEqualObjects(mappedCategory[@"identifier"], @"");
+  XCTAssertEqualObjects(mappedCategory[@"title"], @"");
+  XCTAssertEqualObjects(mappedCategory[@"fields"][0][@"key"], @"");
+  XCTAssertEqualObjects(mappedCategory[@"fields"][0][@"options"][0], (@{@"key": @"", @"label": @""}));
+  XCTAssertEqualObjects(dictionary[@"requirements"][@"consents"][0][@"key"], @"");
+  XCTAssertEqualObjects(dictionary[@"requirements"][@"extendedFields"][0][@"id"], @"");
+  XCTAssertEqualObjects(dictionary[@"requirements"][@"extendedFields"][0][@"label"], @"");
+}
+
+- (void)testgivenMappingThatThrows$getReportConfiguration_whenReady_thenShouldResolveNull {
+  id mock = OCMClassMock([LCQBugReporting class]);
+  LCQReportConfiguration *configuration = OCMClassMock([LCQReportConfiguration class]);
+  OCMStub([configuration lcq_dictionaryRepresentation]).andThrow([NSException exceptionWithName:@"Boom" reason:nil userInfo:nil]);
+  OCMStub(ClassMethod([mock getReportConfigurationForType:LCQBugReportingReportTypeBug completion:([OCMArg invokeBlockWithArgs:configuration, nil])]));
+  XCTestExpectation *expectation = [self expectationWithDescription:@"resolved"];
+
+  [self.luciqBridge getReportConfiguration:LCQBugReportingReportTypeBug resolve:^(id result) {
+    XCTAssertNil(result);
+    [expectation fulfill];
+  } reject:^(NSString *code, NSString *message, NSError *error) {
+    XCTFail(@"should not reject: %@", code);
+  }];
+
+  [self waitForExpectationsWithTimeout:1 handler:nil];
+}
+
+- (void)testgivenMappingThatThrows$submitReport_whenResult_thenShouldResolveUnavailable {
+  id mock = OCMClassMock([LCQBugReporting class]);
+  LCQCustomReportResult *result = OCMClassMock([LCQCustomReportResult class]);
+  OCMStub([result lcq_dictionaryRepresentation]).andThrow([NSException exceptionWithName:@"Boom" reason:nil userInfo:nil]);
+  OCMStub(ClassMethod([mock submitReport:[OCMArg any] completion:([OCMArg invokeBlockWithArgs:result, nil])]));
+  XCTestExpectation *expectation = [self expectationWithDescription:@"resolved"];
+
+  [self.luciqBridge submitReport:LCQBugReportingReportTypeBug report:@{@"comment": @"Refund was wrong"} resolve:^(id value) {
+    XCTAssertEqualObjects(value, (@{@"status": @"notSent", @"notSentReason": @"unavailable", @"errors": @[]}));
+    [expectation fulfill];
+  } reject:^(NSString *code, NSString *message, NSError *error) {
+    XCTFail(@"should not reject: %@", code);
+  }];
+
+  [self waitForExpectationsWithTimeout:1 handler:nil];
+}
+
 @end
