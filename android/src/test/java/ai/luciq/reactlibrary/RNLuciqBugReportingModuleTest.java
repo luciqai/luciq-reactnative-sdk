@@ -1,15 +1,35 @@
 package ai.luciq.reactlibrary;
 
+import android.content.ContentResolver;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.net.Uri;
 import android.os.Looper;
 import android.util.Log;
 
 import com.facebook.react.bridge.Arguments;
 import com.facebook.react.bridge.JavaOnlyArray;
 import com.facebook.react.bridge.JavaOnlyMap;
+import com.facebook.react.bridge.Promise;
 import com.facebook.react.bridge.ReactApplicationContext;
+import com.facebook.react.bridge.ReadableMap;
 import com.facebook.react.bridge.WritableMap;
 
 import ai.luciq.bug.BugReporting;
+import ai.luciq.bug.customreport.CustomReport;
+import ai.luciq.bug.customreport.CustomReportResult;
+import ai.luciq.bug.customreport.EmailRequirement;
+import ai.luciq.bug.customreport.FieldError;
+import ai.luciq.bug.customreport.NotSentReason;
+import ai.luciq.bug.customreport.OnCustomReportResultCallback;
+import ai.luciq.bug.customreport.OnReportConfigurationReadyCallback;
+import ai.luciq.bug.customreport.ReportConfiguration;
+import ai.luciq.bug.customreport.ReportConfigurationCategory;
+import ai.luciq.bug.customreport.ReportConfigurationField;
+import ai.luciq.bug.customreport.ReportConsent;
+import ai.luciq.bug.customreport.ReportExtendedField;
+import ai.luciq.bug.customreport.ReportRequirements;
+import ai.luciq.bug.customreport.ReportScreenshot;
 import ai.luciq.library.Feature;
 import ai.luciq.library.OnSdkDismissCallback;
 import ai.luciq.library.extendedbugreport.ExtendedBugReport;
@@ -23,29 +43,44 @@ import ai.luciq.reactlibrary.utils.MainThreadHandler;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.ArgumentCaptor;
+import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
 import org.mockito.internal.verification.VerificationModeFactory;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.InputStream;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Map;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.function.Consumer;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockConstruction;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.argThat;
 
 public class RNLuciqBugReportingModuleTest {
 
-    private RNLuciqBugReportingModule bugReportingModule = spy(new RNLuciqBugReportingModule(mock(ReactApplicationContext.class)));
+    private final ReactApplicationContext reactContext = mock(ReactApplicationContext.class);
+    private RNLuciqBugReportingModule bugReportingModule = spy(new RNLuciqBugReportingModule(reactContext));
     private final static ScheduledExecutorService mainThread = Executors.newSingleThreadScheduledExecutor();
 
     // Mock Objects
@@ -408,4 +443,264 @@ public class RNLuciqBugReportingModuleTest {
 
 
         }
+
+    /******** Custom reports *********/
+
+    private static final String BUG_KEY = "bugReportingReportTypeBug";
+
+    @Test
+    public void givenIdentifiersOrNone$setReportCategoriesScope_whenQuery_thenShouldCallNativeApiWithThem() {
+        bugReportingModule.setReportCategoriesScope(JavaOnlyArray.of("checkout", "refund"));
+        mockBugReporting.verify(() -> BugReporting.setReportCategoriesScope("checkout", "refund"));
+
+        bugReportingModule.setReportCategoriesScope(new JavaOnlyArray());
+        mockBugReporting.verify(() -> BugReporting.setReportCategoriesScope(new String[0]));
+
+        bugReportingModule.setReportCategoriesScope(null);
+        mockBugReporting.verify(() -> BugReporting.setReportCategoriesScope((String[]) null));
+    }
+
+    @Test
+    public void givenConfiguration$getReportConfiguration_whenReady_thenShouldResolveItMapped() {
+        // given
+        ReportConfigurationCategory refund = new ReportConfigurationCategory(
+                "checkout-refund", "Refund", "Refund issues", Collections.emptyList(), Arrays.asList(
+                new ReportConfigurationField("f_reason", ReportConfigurationField.Type.DROPDOWN, "Reason", "Pick one", true,
+                        Arrays.asList(new ReportConfigurationField.Option("o_wrong_amount", "Wrong amount"),
+                                new ReportConfigurationField.Option("o_not_received", "Not received"))),
+                new ReportConfigurationField("f_details", ReportConfigurationField.Type.TEXT, null, null, false,
+                        Collections.emptyList())));
+        ReportConfigurationCategory checkout = new ReportConfigurationCategory(
+                "checkout", "Checkout", null, Collections.singletonList(refund), Collections.emptyList());
+        // A mock, not the constructor: it is internal to the SDK and its parameters change between versions.
+        ReportRequirements requirements = mock(ReportRequirements.class);
+        when(requirements.getEmail()).thenReturn(EmailRequirement.OPTIONAL);
+        when(requirements.getIdentifiedEmail()).thenReturn("identified@example.com");
+        when(requirements.getCommentMinLength()).thenReturn(2);
+        when(requirements.getCommentMaxLength()).thenReturn(4000);
+        when(requirements.getConsents()).thenReturn(
+                Collections.singletonList(new ReportConsent("c_share_logs", null, true, false)));
+        when(requirements.getExtendedFields()).thenReturn(
+                Collections.singletonList(new ReportExtendedField("repro_steps", "Steps to reproduce", true)));
+        when(requirements.getScreenshotRequired()).thenReturn(true);
+
+        // when: the scope matched the parent category, so it is also the preselected one
+        Object map = resolvedConfiguration(new ReportConfiguration(
+                BugReporting.ReportType.BUG, Collections.singletonList(checkout), checkout, requirements));
+
+        // then
+        JavaOnlyMap expectedRefund = JavaOnlyMap.of(
+                "identifier", "checkout-refund", "title", "Refund", "description", "Refund issues", "leaf", true,
+                "children", new JavaOnlyArray(),
+                "fields", JavaOnlyArray.of(
+                        JavaOnlyMap.of("key", "f_reason", "type", "dropdown", "label", "Reason", "placeholder", "Pick one",
+                                "required", true, "options", JavaOnlyArray.of(
+                                        JavaOnlyMap.of("key", "o_wrong_amount", "label", "Wrong amount"),
+                                        JavaOnlyMap.of("key", "o_not_received", "label", "Not received"))),
+                        JavaOnlyMap.of("key", "f_details", "type", "text", "label", null, "placeholder", null,
+                                "required", false, "options", new JavaOnlyArray())));
+        JavaOnlyMap expectedCheckout = JavaOnlyMap.of(
+                "identifier", "checkout", "title", "Checkout", "description", null, "leaf", false,
+                "children", JavaOnlyArray.of(expectedRefund), "fields", new JavaOnlyArray());
+        assertEquals(JavaOnlyMap.of(
+                "categories", JavaOnlyArray.of(expectedCheckout),
+                "preselectedCategory", expectedCheckout,
+                "requirements", JavaOnlyMap.of(
+                        "email", "optional", "identifiedEmail", "identified@example.com",
+                        "commentMinLength", 2, "commentMaxLength", 4000,
+                        "consents", JavaOnlyArray.of(JavaOnlyMap.of(
+                                "key", "c_share_logs", "description", null, "mandatory", true, "checkedByDefault", false)),
+                        "extendedFields", JavaOnlyArray.of(JavaOnlyMap.of(
+                                "id", "repro_steps", "label", "Steps to reproduce", "required", true)),
+                        "screenshotRequired", true)), map);
+    }
+
+    @Test
+    public void givenNoConfiguration$getReportConfiguration_whenReady_thenShouldResolveNull() {
+        assertNull(resolvedConfiguration(null));
+    }
+
+    @Test
+    public void givenUnknownType$getReportConfiguration_whenQuery_thenShouldResolveNull() {
+        assertNull(resolved(promise -> bugReportingModule.getReportConfiguration("notAReportType", promise)));
+        mockBugReporting.verify(() -> BugReporting.getReportConfiguration(any(Integer.class), any()), never());
+    }
+
+    @Test
+    public void givenFullReport$submitReport_whenResult_thenShouldSubmitEveryPartAndResolveQueued() {
+        // given
+        JavaOnlyMap report = JavaOnlyMap.of(
+                "comment", "Refund was for the wrong amount",
+                "email", "reporter@example.com",
+                "categoryIdentifier", "checkout-refund",
+                "answers", JavaOnlyMap.of(
+                        "f_reason", JavaOnlyArray.of("o_wrong_amount"),
+                        "f_items", JavaOnlyArray.of("o_item_a", "o_item_b")),
+                "consents", JavaOnlyMap.of("c_share_logs", true, "c_contact_me", false),
+                "extendedFields", JavaOnlyMap.of("repro_steps", "1. Pay 2. Request a refund"),
+                "screenshot", "currentScreen");
+
+        // CustomReport exposes no getters, so the builder is observed.
+        try (MockedConstruction<CustomReport.Builder> builders = mockConstruction(CustomReport.Builder.class)) {
+            // when
+            Object result = submitted(report, CustomReportResult.Queued.INSTANCE);
+
+            // then
+            CustomReport.Builder builder = builders.constructed().get(0);
+            verify(builder).setComment("Refund was for the wrong amount");
+            verify(builder).setEmail("reporter@example.com");
+            verify(builder).setCategory("checkout-refund");
+            verify(builder).setScreenshot(ReportScreenshot.CURRENT_SCREEN);
+            verify(builder).setAnswer("f_reason", "o_wrong_amount");
+            verify(builder).setAnswer("f_items", "o_item_a", "o_item_b");
+            verify(builder).setConsent("c_share_logs", true);
+            verify(builder).setConsent("c_contact_me", false);
+            verify(builder).setExtendedField("repro_steps", "1. Pay 2. Request a refund");
+            assertEquals(JavaOnlyMap.of("status", "queued", "errors", new JavaOnlyArray()), result);
+        }
+    }
+
+    @Test
+    public void givenNotSentOrInvalid$submitReport_whenResult_thenShouldResolveTheReasonOrEveryError() {
+        assertEquals(JavaOnlyMap.of("status", "notSent", "notSentReason", "duplicate", "errors", new JavaOnlyArray()),
+                submitted(new JavaOnlyMap(), new CustomReportResult.NotSent(NotSentReason.DUPLICATE)));
+
+        assertEquals(JavaOnlyMap.of("status", "invalid", "errors", JavaOnlyArray.of(
+                        JavaOnlyMap.of("field", "answer", "key", "f_reason", "problem", "missing"),
+                        JavaOnlyMap.of("field", "extendedField", "key", null, "problem", "tooLong"))),
+                submitted(new JavaOnlyMap(), new CustomReportResult.Invalid(Arrays.asList(
+                        new FieldError(FieldError.Field.ANSWER, "f_reason", FieldError.Problem.MISSING),
+                        new FieldError(FieldError.Field.EXTENDED_FIELD, null, FieldError.Problem.TOO_LONG)))));
+    }
+
+    @Test
+    public void givenResultThatCannotBeMapped$submitReport_whenResult_thenShouldResolveUnavailable() {
+        CustomReportResult.Invalid broken = mock(CustomReportResult.Invalid.class);
+        when(broken.getErrors()).thenThrow(new RuntimeException("boom"));
+
+        assertEquals(JavaOnlyMap.of("status", "notSent", "notSentReason", "unavailable", "errors", new JavaOnlyArray()),
+                submitted(new JavaOnlyMap(), broken));
+    }
+
+    @Test
+    public void givenUnknownType$submitReport_whenQuery_thenShouldResolveUnavailable() {
+        assertEquals(JavaOnlyMap.of("status", "notSent", "notSentReason", "unavailable", "errors", new JavaOnlyArray()),
+                resolved(promise -> bugReportingModule.submitReport("notAReportType", new JavaOnlyMap(), promise)));
+        mockBugReporting.verify(() -> BugReporting.submitReport(any(), any()), never());
+    }
+
+    @Test
+    public void givenImagePath$submitReport_whenQuery_thenShouldReadItAsAFile() throws Exception {
+        // given
+        Bitmap image = mock(Bitmap.class);
+        InputStream stream = new ByteArrayInputStream(new byte[0]);
+        ContentResolver resolver = mock(ContentResolver.class);
+        when(reactContext.getContentResolver()).thenReturn(resolver);
+        when(resolver.openInputStream(argThat(uri -> "file:///cache/shot.png".equals(uri.toString())))).thenReturn(stream);
+
+        try (MockedStatic<Uri> mockUri = mockUris();
+             MockedStatic<BitmapFactory> mockBitmapFactory = mockStatic(BitmapFactory.class);
+             MockedConstruction<CustomReport.Builder> builders = mockConstruction(CustomReport.Builder.class)) {
+            mockBitmapFactory.when(() -> BitmapFactory.decodeStream(stream)).thenReturn(image);
+
+            // when
+            submitted(imageScreenshot("/cache/shot.png"), CustomReportResult.Queued.INSTANCE);
+
+            // then
+            verify(builders.constructed().get(0)).setScreenshot(argThat(screenshot ->
+                    ((ReportScreenshot.FromBitmap) screenshot).getBitmap() == image));
+        }
+    }
+
+    @Test
+    public void givenUnreadableImage$submitReport_whenQuery_thenShouldPassNullForTheSdkToReject() throws Exception {
+        // given
+        ContentResolver resolver = mock(ContentResolver.class);
+        when(reactContext.getContentResolver()).thenReturn(resolver);
+        when(resolver.openInputStream(any())).thenThrow(new FileNotFoundException());
+
+        try (MockedStatic<Uri> mockUri = mockUris();
+             MockedStatic<ReportScreenshot> mockScreenshot = mockStatic(ReportScreenshot.class);
+             MockedConstruction<CustomReport.Builder> builders = mockConstruction(CustomReport.Builder.class)) {
+            // when
+            submitted(imageScreenshot("content://media/external/images/media/42"), CustomReportResult.Queued.INSTANCE);
+
+            // then
+            mockScreenshot.verify(() -> ReportScreenshot.fromBitmap(null));
+        }
+    }
+
+    @Test
+    public void givenEveryEnumValue$jsName_thenShouldBeTheNameJsExpects() {
+        assertJsNames(NotSentReason.values(), "unavailable", "tryLater", "duplicate");
+        assertJsNames(FieldError.Problem.values(), "missing", "unknown", "invalid", "tooShort", "tooLong");
+        assertJsNames(EmailRequirement.values(), "hidden", "optional", "required");
+        assertJsNames(new Enum<?>[]{FieldError.Field.CATEGORY, FieldError.Field.ANSWER, FieldError.Field.COMMENT,
+                        FieldError.Field.EMAIL, FieldError.Field.CONSENT, FieldError.Field.EXTENDED_FIELD, FieldError.Field.SCREENSHOT},
+                "category", "answer", "comment", "email", "consent", "extendedField", "screenshot");
+        assertJsNames(new Enum<?>[]{ReportConfigurationField.Type.CHECKBOX, ReportConfigurationField.Type.SEARCH,
+                ReportConfigurationField.Type.DROPDOWN, ReportConfigurationField.Type.TEXT}, "checkbox", "search", "dropdown", "text");
+    }
+
+    private static void assertJsNames(Enum<?>[] values, String... names) {
+        assertEquals(names.length, values.length);
+        for (int i = 0; i < values.length; i++) {
+            assertEquals(names[i], RNLuciqBugReportingModule.jsName(values[i]));
+        }
+    }
+
+    /** What a custom report API resolved its promise with; Arguments gives JavaOnly maps and arrays here. */
+    private static Object resolved(Consumer<Promise> call) {
+        try (MockedStatic<Arguments> mockArguments = mockStatic(Arguments.class)) {
+            mockArguments.when(Arguments::createMap).thenAnswer(invocation -> new JavaOnlyMap());
+            mockArguments.when(Arguments::createArray).thenAnswer(invocation -> new JavaOnlyArray());
+            Promise promise = mock(Promise.class);
+            call.accept(promise);
+            ArgumentCaptor<Object> value = ArgumentCaptor.forClass(Object.class);
+            verify(promise).resolve(value.capture());
+            return value.getValue();
+        }
+    }
+
+    private Object resolvedConfiguration(ReportConfiguration configuration) {
+        // The configuration is mapped on the native modules thread: run that work in place.
+        doAnswer(invocation -> {
+            invocation.<Runnable>getArgument(0).run();
+            return null;
+        }).when(reactContext).runOnNativeModulesQueueThread(any());
+        mockBugReporting.when(() -> BugReporting.getReportConfiguration(eq(BugReporting.ReportType.BUG), any()))
+                .thenAnswer(invocation -> {
+                    invocation.getArgument(1, OnReportConfigurationReadyCallback.class).onReady(configuration);
+                    return null;
+                });
+        return resolved(promise -> bugReportingModule.getReportConfiguration(BUG_KEY, promise));
+    }
+
+    private Object submitted(ReadableMap report, CustomReportResult result) {
+        mockBugReporting.when(() -> BugReporting.submitReport(any(), any())).thenAnswer(invocation -> {
+            invocation.getArgument(1, OnCustomReportResultCallback.class).onResult(result);
+            return null;
+        });
+        return resolved(promise -> bugReportingModule.submitReport(BUG_KEY, report, promise));
+    }
+
+    private static JavaOnlyMap imageScreenshot(String imageUri) {
+        return JavaOnlyMap.of("screenshot", JavaOnlyMap.of("imageUri", imageUri));
+    }
+
+    /** Uri is a stub in unit tests: parse and fromFile give mocks that know their text and scheme. */
+    private static MockedStatic<Uri> mockUris() {
+        MockedStatic<Uri> mockUri = mockStatic(Uri.class);
+        Answer<Uri> uri = invocation -> {
+            Object argument = invocation.getArgument(0);
+            String text = argument instanceof File ? "file://" + ((File) argument).getPath() : (String) argument;
+            Uri mock = mock(Uri.class);
+            when(mock.toString()).thenReturn(text);
+            when(mock.getScheme()).thenReturn(text.contains("://") ? text.substring(0, text.indexOf("://")) : null);
+            return mock;
+        };
+        mockUri.when(() -> Uri.parse(anyString())).thenAnswer(uri);
+        mockUri.when(() -> Uri.fromFile(any(File.class))).thenAnswer(uri);
+        return mockUri;
+    }
 }

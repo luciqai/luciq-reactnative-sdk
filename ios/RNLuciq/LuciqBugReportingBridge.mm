@@ -14,6 +14,7 @@
 #import <React/RCTUIManager.h>
 #import "Util/LuciqRNDebugTags.h"
 #import "Util/LuciqRNLogger.h"
+#import "LCQCustomReport+RN.h"
 
 @implementation LuciqBugReportingBridge
 
@@ -267,6 +268,56 @@ RCT_EXPORT_METHOD(setProactiveReportingConfigurations:(BOOL)enabled gap:(nonnull
    [LCQBugReporting setProactiveReportingConfigurations:configurations];
 }
 
+/*
+ +------------------------------------------------------------------------+
+ |                            Custom reports                              |
+ +------------------------------------------------------------------------+
+ */
+
+RCT_EXPORT_METHOD(setReportCategoriesScope:(NSArray *)identifiers) {
+    // Identifiers name dashboard categories; log only the count.
+    [LuciqRNLogger d:[LuciqRNDebugTags bugReporting] format:@"[setReportCategoriesScope] called count=%lu", (unsigned long)identifiers.count];
+    LCQBugReporting.reportCategoriesScope = identifiers;
+}
+
+RCT_EXPORT_METHOD(getReportConfiguration:(LCQBugReportingReportType)type
+                  resolve:(RCTPromiseResolveBlock)resolve
+                  reject:(RCTPromiseRejectBlock)reject) {
+    [LuciqRNLogger d:[LuciqRNDebugTags bugReporting] format:@"[getReportConfiguration] called type=%ld", (long)type];
+    [LCQBugReporting getReportConfigurationForType:type completion:^(LCQReportConfiguration *configuration) {
+        @try {
+            resolve([configuration lcq_dictionaryRepresentation]);
+        } @catch (NSException *exception) {
+            [LuciqRNLogger e:[LuciqRNDebugTags bugReporting] format:@"[getReportConfiguration] failed: %@", exception.name];
+            resolve(nil);
+        }
+    }];
+}
+
+RCT_EXPORT_METHOD(submitReport:(LCQBugReportingReportType)type
+                  report:(NSDictionary *)report
+                  resolve:(RCTPromiseResolveBlock)resolve
+                  reject:(RCTPromiseRejectBlock)reject) {
+    // The report is user content; log only its type.
+    [LuciqRNLogger d:[LuciqRNDebugTags bugReporting] format:@"[submitReport] called type=%ld", (long)type];
+    // Only the exception's name is logged: its reason could quote the report.
+    void (^resolveFailure)(NSException *) = ^(NSException *exception) {
+        [LuciqRNLogger e:[LuciqRNDebugTags bugReporting] format:@"[submitReport] failed: %@", exception.name];
+        resolve(@{@"status": @"notSent", @"notSentReason": @"unavailable", @"errors": @[]});
+    };
+    @try {
+        [LCQBugReporting submitReport:[LCQCustomReport lcq_reportWithType:type dictionary:report]
+                           completion:^(LCQCustomReportResult *result) {
+            @try {
+                resolve([result lcq_dictionaryRepresentation]);
+            } @catch (NSException *exception) {
+                resolveFailure(exception);
+            }
+        }];
+    } @catch (NSException *exception) {
+        resolveFailure(exception);
+    }
+}
 
 @synthesize description;
 

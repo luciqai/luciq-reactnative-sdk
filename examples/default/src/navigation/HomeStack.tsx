@@ -3,6 +3,7 @@ import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { BugReportingScreen } from '../screens/bug-reporting/BugReportingScreen';
+import { CustomReportScreen } from '../screens/bug-reporting/CustomReportScreen';
 import {
   BugReportingStateScreen,
   type BugReportingStateScreenProp,
@@ -103,6 +104,7 @@ export type HomeStackParamList = {
 
   // Bug Reporting //
   BugReporting: undefined;
+  CustomReport: undefined;
   BugReportingState: BugReportingStateScreenProp;
   ExtendedBugReportState: ExtendedBugReportStateScreenProp;
   BugReportingTypes: BugReportingTypesScreenProp;
@@ -172,6 +174,11 @@ export const HomeStackNavigator: React.FC = () => {
         name="BugReporting"
         component={BugReportingScreen}
         options={{ title: 'Bug Reporting' }}
+      />
+      <HomeStack.Screen
+        name="CustomReport"
+        component={CustomReportScreen}
+        options={{ title: 'Custom Report' }}
       />
       <HomeStack.Screen
         name="BugReportingState"

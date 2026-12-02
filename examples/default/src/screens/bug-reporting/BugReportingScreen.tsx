@@ -236,6 +236,13 @@ export const BugReportingScreen: React.FC<
           testID="id_user_consent"
         />
 
+        <ListTile
+          title="Custom Report"
+          subtitle="Categories scope, report configuration, submitReport"
+          onPress={() => navigation.navigate('CustomReport')}
+          testID="id_custom_report"
+        />
+
         <Divider my={5} />
 
         <ListTile title="Show" onPress={() => Luciq.show()} testID="id_show_button" />
