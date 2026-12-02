@@ -20,6 +20,8 @@
 
 - Fix `Luciq.onReportSubmitHandler` never being called on Android: the native module sent the event under a different name than the one the JS handler listens to. ([#78](https://github.com/luciqai/luciq-reactnative-sdk/pull/78))
 
+- Fix Android source map upload failing on Gradle 9
+
 ## [19.13.0](https://github.com/luciqai/luciq-reactnative-sdk/compare/v19.10.1...v19.13.0)
 
 ### Changed
