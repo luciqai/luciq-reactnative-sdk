@@ -245,7 +245,7 @@ export const BugReportingScreen: React.FC<
 
         <Divider my={5} />
 
-        <ListTile title="Show" onPress={() => Luciq.show()} testID="id_show_button" />
+        <ListTile title="Show" onPress={() => BugReporting.show()} testID="id_show_button" />
         <ListTile
           title="Send Bug Report"
           onPress={() => BugReporting.show(ReportType.bug, [])}

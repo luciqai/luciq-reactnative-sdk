@@ -5,6 +5,7 @@ import type { UnsafeObject } from 'react-native/Libraries/Types/CodegenTypes';
 export interface Spec extends TurboModule {
   setEnabled(isEnabled: boolean): void;
   show(type: string, options: Array<string>): void;
+  showPrompt(): void;
 
   setInvocationEvents(events: Array<string>): void;
   setOptions(options: Array<string>): void;

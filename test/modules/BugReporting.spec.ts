@@ -108,6 +108,13 @@ describe('Testing BugReporting Module', () => {
     expect(NativeBugReporting.setReportTypes).toBeCalledWith(arrayOfReportTypes);
   });
 
+  it('should show the prompt when show is called without a report type', () => {
+    BugReporting.show();
+
+    expect(NativeBugReporting.showPrompt).toBeCalledTimes(1);
+    expect(NativeBugReporting.show).not.toBeCalled();
+  });
+
   it('should call the native method show with a reportType and array of options', () => {
     const reportType = ReportType.bug;
     const arrayOfOptions = [InvocationOption.commentFieldRequired];

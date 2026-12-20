@@ -374,6 +374,14 @@ public class RNLuciqBugReportingModuleTest {
     }
 
     @Test
+    public void given$showPrompt_whenQuery_thenShouldCallNativeApi() {
+        bugReportingModule.showPrompt();
+
+        verify(BugReporting.class, VerificationModeFactory.times(1));
+        BugReporting.show();
+    }
+
+    @Test
     public void givenArgs$setDisclaimerText_whenQuery_shouldCallNativeApiWithArgs() {
         // given
         String text = "This is a disclaimer text!";

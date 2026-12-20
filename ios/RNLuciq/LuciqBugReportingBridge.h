@@ -41,6 +41,8 @@
 
 - (void)show:(LCQBugReportingReportType)type options:(NSArray *)options;
 
+- (void)showPrompt;
+
 - (void)setAutoScreenRecordingEnabled:(BOOL)enabled;
 
 - (void)setAutoScreenRecordingDuration:(CGFloat)duration;

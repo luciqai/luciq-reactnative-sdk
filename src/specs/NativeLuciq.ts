@@ -70,6 +70,7 @@ export interface Spec extends TurboModule {
   setNetworkLogBodyEnabled(isEnabled: boolean): void;
 
   // Repro Steps APIs //
+  setReproStepsMode(mode: string): void;
   setReproStepsConfig(bugMode: string, crashMode: string, sessionReplay: string): void;
   setTrackUserSteps(isEnabled: boolean): void;
   reportScreenChange(firstScreen: string, spanId: string | null): void;
@@ -84,6 +85,7 @@ export interface Spec extends TurboModule {
   logError(message: string): void;
   logWarn(message: string): void;
   clearLogs(): void;
+  setLuciqLogsEnabled(isEnabled: boolean): void;
 
   // User APIs //
   identifyUser(email: string, name: string, id: string | null): void;

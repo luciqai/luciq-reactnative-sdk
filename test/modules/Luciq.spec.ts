@@ -728,6 +728,42 @@ describe('Luciq Module', () => {
     expect(NativeLuciq.clearLogs).toBeCalledTimes(1);
   });
 
+  it('should pass the locale and repro steps mode to the native init', () => {
+    Luciq.init({
+      token: 'some-token',
+      invocationEvents: [InvocationEvent.none],
+      locale: Locale.arabic,
+      reproStepsMode: ReproStepsMode.disabled,
+    });
+
+    expect(mocked(NativeLuciq.init).mock.calls[0][6]).toEqual({
+      locale: Locale.arabic,
+      reproStepsMode: ReproStepsMode.disabled,
+    });
+  });
+
+  it('should call the native method setReproStepsMode', () => {
+    Luciq.setReproStepsMode(ReproStepsMode.enabledWithNoScreenshots);
+
+    expect(NativeLuciq.setReproStepsMode).toBeCalledTimes(1);
+    expect(NativeLuciq.setReproStepsMode).toBeCalledWith(ReproStepsMode.enabledWithNoScreenshots);
+  });
+
+  it('should call the native method setLuciqLogsEnabled on iOS', () => {
+    Platform.OS = 'ios';
+    Luciq.setLuciqLogsEnabled(false);
+
+    expect(NativeLuciq.setLuciqLogsEnabled).toBeCalledTimes(1);
+    expect(NativeLuciq.setLuciqLogsEnabled).toBeCalledWith(false);
+  });
+
+  it('should not call the native method setLuciqLogsEnabled on Android', () => {
+    Platform.OS = 'android';
+    Luciq.setLuciqLogsEnabled(false);
+
+    expect(NativeLuciq.setLuciqLogsEnabled).not.toBeCalled();
+  });
+
   it('setReproStepsConfig should call the native setReproStepsConfig', () => {
     Platform.OS = 'android';
 

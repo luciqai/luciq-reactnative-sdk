@@ -209,7 +209,7 @@ Luciq.reportScreenChange('CheckoutScreen');
 ```ts
 import Luciq, { ReproStepsMode } from '@luciq/react-native';
 
-Luciq.setReproStepsConfig({ all: ReproStepsMode.disabled });
+Luciq.setReproStepsMode(ReproStepsMode.disabled);
 ```
 
 `ReproStepsMode` values: `enabled`, `enabledWithNoScreenshots`, `disabled`.
@@ -271,7 +271,7 @@ Records a span whose start and end times are already known.
 
 The package ships with type definitions. The public surface is exposed as:
 
-- `Luciq` (default export) — top-level SDK actions: `init`, `onStateChange`, `onNavigationStateChange`, `componentDidAppearListener`, `reportScreenChange`, `setReproStepsConfig`, and many more.
+- `Luciq` (default export) — top-level SDK actions: `init`, `onStateChange`, `onNavigationStateChange`, `componentDidAppearListener`, `reportScreenChange`, `setReproStepsMode`, and many more.
 - Named modules: `APM`, `BugReporting`, `CrashReporting`, `FeatureRequests`, `NetworkLogger`, `Replies`, `SessionReplay`, `Surveys`.
 - Named enums: `InvocationEvent`, `ReproStepsMode`, `LogLevel`, `NetworkInterceptionMode`, `Locale`, `ColorTheme`, `WelcomeMessageMode`, `ExtendedBugReportMode`, `NonFatalErrorLevel`, and more.
 - Named types: `LuciqConfig`, `ThemeConfig`, `NetworkData`, `Survey`, `SessionMetadata`.

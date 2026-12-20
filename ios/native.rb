@@ -1,4 +1,4 @@
-$luciq= { :version => '19.15.0' }
+$luciq= { :version => '19.16.0' }
 # This version isn't on CocoaPods trunk: an app links it by calling `use_luciq!` in its
 # Podfile, which takes the release's own podspec. Remove once trunk has the pinned version.
 $luciq[:podspec] = "https://raw.githubusercontent.com/luciqai/luciq-ios-sdk/#{$luciq[:version]}/Luciq.podspec"

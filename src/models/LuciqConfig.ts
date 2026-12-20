@@ -1,4 +1,10 @@
-import type { InvocationEvent, LogLevel, NetworkInterceptionMode } from '../utils/Enums';
+import type {
+  InvocationEvent,
+  Locale,
+  LogLevel,
+  NetworkInterceptionMode,
+  ReproStepsMode,
+} from '../utils/Enums';
 import type { OverAirUpdate } from './OverAirUpdate';
 
 export interface LuciqConfig {
@@ -45,4 +51,14 @@ export interface LuciqConfig {
    * An optional over air service update version to be used for all reports.
    */
   overAirVersion?: OverAirUpdate;
+
+  /**
+   * An optional locale to start the SDK with instead of the device's locale.
+   */
+  locale?: Locale;
+
+  /**
+   * An optional repro steps mode for all reports: bugs, crashes and Session Replay.
+   */
+  reproStepsMode?: ReproStepsMode;
 }

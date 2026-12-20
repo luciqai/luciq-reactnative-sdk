@@ -209,6 +209,11 @@ RCT_EXPORT_METHOD(show:(LCQBugReportingReportType)type options:(NSArray*) option
     [[NSRunLoop mainRunLoop] performSelector:@selector(showBugReportingWithReportTypeAndOptionsHelper:) target:self argument:args order:0 modes:@[NSDefaultRunLoopMode]];
 }
 
+RCT_EXPORT_METHOD(showPrompt) {
+    [LuciqRNLogger d:[LuciqRNDebugTags bugReporting] format:@"[showPrompt] called"];
+    [[NSRunLoop mainRunLoop] performSelector:@selector(show) target:[LCQBugReporting class] argument:nil order:0 modes:@[NSDefaultRunLoopMode]];
+}
+
 - (void) showBugReportingWithReportTypeAndOptionsHelper:(NSArray*)args {
     LCQBugReportingReportType parsedreportType = [args[0] intValue];
     LCQBugReportingOption parsedOptions = [args[1] intValue];

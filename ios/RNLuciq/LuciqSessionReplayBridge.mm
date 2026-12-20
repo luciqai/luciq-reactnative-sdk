@@ -50,9 +50,10 @@ RCT_EXPORT_METHOD(setUserStepsEnabled:(BOOL)isEnabled) {
 RCT_EXPORT_METHOD(getSessionReplayLink:
     (RCTPromiseResolveBlock) resolve :(RCTPromiseRejectBlock)reject) {
     [LuciqRNLogger d:[LuciqRNDebugTags sessionReplay] format:@"[getSessionReplayLink] called"];
-    NSString *link = LCQSessionReplay.sessionReplayLink;
-    [LuciqRNLogger d:[LuciqRNDebugTags sessionReplay] format:@"[getSessionReplayLink] success result=%@", [LuciqRNLogger redactURL:link]];
-    resolve(link);
+    [LCQSessionReplay getSessionReplayLinkWithCompletionHandler:^(NSString * _Nullable link) {
+        [LuciqRNLogger d:[LuciqRNDebugTags sessionReplay] format:@"[getSessionReplayLink] success result=%@", [LuciqRNLogger redactURL:link]];
+        resolve(link);
+    }];
 }
 
 - (NSArray<NSDictionary *> *)getNetworkLogsArray:

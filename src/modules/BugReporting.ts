@@ -156,12 +156,16 @@ export const setReportTypes = (types: ReportType[]) => {
 };
 
 /**
- * Invoke bug reporting with report type and options.
- * @param type
- * @param options
+ * Invoke bug reporting.
+ * @param type The report type to open. When omitted, the bug reporting prompt is shown.
+ * @param options Invocation options, used only when `type` is passed.
  */
-export const show = (type: ReportType, options: InvocationOption[]) => {
+export const show = (type?: ReportType, options?: InvocationOption[]) => {
   Logger.debug(TAG, 'show invoked', { type, options: options ?? [] });
+  if (type == null) {
+    NativeBugReporting.showPrompt();
+    return;
+  }
   NativeBugReporting.show(type, options ?? []);
 };
 
@@ -227,6 +231,7 @@ export const setViewHierarchyEnabled = (isEnabled: boolean) => {
  * @param mandatory Whether the user must agree to this item before submitting a report.
  * @param checked Whether the consent checkbox is pre-selected.
  * @param actionType A string representing the action type to map to SDK behavior.
+ * @deprecated User consents are scheduled for removal with no replacement.
  */
 export const addUserConsent = (
   key: string,

@@ -146,6 +146,21 @@
   [self waitForExpectationsWithTimeout:EXPECTATION_TIMEOUT handler:nil];
 }
 
+- (void) testShowPrompt {
+  id mock = OCMClassMock([LCQBugReporting class]);
+  OCMStub([mock show]);
+  [self.luciqBridge showPrompt];
+
+  XCTestExpectation *expectation = [self expectationWithDescription:@"Prompt is shown"];
+
+  [[NSRunLoop mainRunLoop] performBlock:^{
+    OCMVerify([mock show]);
+    [expectation fulfill];
+  }];
+
+  [self waitForExpectationsWithTimeout:EXPECTATION_TIMEOUT handler:nil];
+}
+
 - (void) testgivenBoolean$setAutoScreenRecordingEnabled_whenQuery_thenShouldCallNativeApi {
   BOOL enabled = true;
   [self.luciqBridge setAutoScreenRecordingEnabled:enabled];

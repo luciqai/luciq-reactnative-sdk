@@ -262,6 +262,45 @@
   OCMVerify([mock logUserEventWithName:name parameters:[OCMArg any]]);
 }
 
+- (void)testInitWithLocaleAndReproStepsMode {
+  id mock = OCMClassMock([Luciq class]);
+  NSDictionary *options = @{
+    @"locale": @(LCQLocaleArabic),
+    @"reproStepsMode": @(LCQUserStepsModeDisable)
+  };
+
+  [self.luciqBridge init:@"app_token" invocationEvents:@[] debugLogsLevel:LCQSDKDebugLogsLevelDebug useNativeNetworkInterception:NO codePushVersion:nil appVariant:nil options:options overAirVersion:nil];
+
+  OCMVerify([(id<LuciqCPTestProtocol>)mock setLocale:LCQLocaleArabic]);
+  OCMVerify([mock setReproStepsMode:LCQUserStepsModeDisable]);
+}
+
+- (void)testSetReproStepsMode {
+  id mock = OCMClassMock([Luciq class]);
+
+  [self.luciqBridge setReproStepsMode:LCQUserStepsModeEnabledWithNoScreenshots];
+
+  OCMVerify([mock setReproStepsMode:LCQUserStepsModeEnabledWithNoScreenshots]);
+}
+
+- (void)testSetReproStepsConfigWithOneModeForAll {
+  id mock = OCMClassMock([Luciq class]);
+  LCQUserStepsMode mode = LCQUserStepsModeEnable;
+  OCMReject([mock setReproStepsFor:LCQIssueTypeBug withMode:mode]);
+
+  [self.luciqBridge setReproStepsConfig:mode :mode :mode];
+
+  OCMVerify([mock setReproStepsMode:mode]);
+}
+
+- (void)testSetLuciqLogsEnabled {
+  id mock = OCMClassMock([Luciq class]);
+
+  [self.luciqBridge setLuciqLogsEnabled:NO];
+
+  OCMVerify([mock setLuciqLogsEnabled:NO]);
+}
+
 - (void)testSetReproStepsConfig {
   id mock = OCMClassMock([Luciq class]);
   LCQUserStepsMode bugMode = LCQUserStepsModeDisable;

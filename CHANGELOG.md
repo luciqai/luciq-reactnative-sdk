@@ -1,5 +1,45 @@
 # Changelog
 
+## [19.16.0](https://github.com/luciqai/luciq-reactnative-sdk/compare/v19.15.0...v19.16.0)
+
+### Added
+
+- **Repro steps mode**: Add `Luciq.setReproStepsMode(mode)` to set one repro steps mode for all reports: bugs, crashes and Session Replay. `ReproStepsMode.enabled` captures screenshots for crash reports too. To set it at launch, pass `reproStepsMode` to `Luciq.init`, or call `RNLuciq.Builder.setReproStepsMode(mode)` when initializing natively on Android.
+
+- **Initial locale**: Add the `locale` option to `Luciq.init`, and `RNLuciq.Builder.setLocale(locale)` for native initialization on Android, to start the SDK in a given locale instead of the device's locale.
+
+- `BugReporting.show()` can now be called without a report type to open the bug reporting prompt. It replaces `Luciq.show()`.
+
+- Add `Luciq.setLuciqLogsEnabled(isEnabled)` to turn Luciq logs on or off for Session Replay and every other report. iOS only, it has no effect on Android.
+
+### Changed
+
+- Bump Luciq iOS SDK to v19.16.0. [See release notes](https://github.com/luciqai/luciq-ios-sdk/releases/tag/19.16.0).
+
+- Bump Luciq Android SDK to v19.18.0. [See release notes](https://github.com/luciqai/luciq-android-sdk/releases/tag/v19.18.0).
+
+- The welcome message is now disabled by default. Apps that set a welcome message mode are not affected.
+
+- On iOS, `Luciq.setReproStepsConfig` with the same mode for all report types now uses the native `setReproStepsMode`, so screenshots can be turned back on after being turned off.
+
+### Deprecated  
+
+- Deprecate `Luciq.show`. Use `BugReporting.show()` instead.
+
+- Deprecate `Luciq.setReproStepsConfig`, `Luciq.setTrackUserSteps` and `SessionReplay.setUserStepsEnabled`. Use `Luciq.setReproStepsMode` instead. On iOS, report types may now share one repro steps setting, so a mode without screenshots passed to `setReproStepsConfig` for one type can turn screenshots off for all of them.
+
+- Deprecate `SessionReplay.setNetworkLogsEnabled`. Use `NetworkLogger.setEnabled` to turn network logs off for all reports.
+
+- Deprecate `SessionReplay.setLuciqLogsEnabled`. Use `Luciq.setLuciqLogsEnabled` on iOS; there is no replacement on Android.
+
+- Deprecate `SessionReplay.setSyncCallback` with no replacement. On iOS, the callback may not be called.
+
+- Deprecate `Luciq.showWelcomeMessage` and `Luciq.setWelcomeMessageMode` with no replacement.
+
+- Deprecate `Luciq.getUserAttribute` and `Luciq.getAllUserAttributes` with no replacement. Keep your own copy of the values you pass to `Luciq.setUserAttribute`.
+
+- Deprecate `BugReporting.addUserConsent` and `Luciq.setLCQLogPrintsToConsole` with no replacement.
+
 ## [19.15.0](https://github.com/luciqai/luciq-reactnative-sdk/compare/v19.13.0...v19.15.0)
 
 ### Added
