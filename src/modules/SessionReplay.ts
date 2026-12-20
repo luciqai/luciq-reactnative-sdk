@@ -83,6 +83,9 @@ export const setUserStepsEnabled = (isEnabled: boolean) => {
 /**
  * Retrieves current session's replay link.
  *
+ * Resolves to `null` when there is no link: the SDK has not started, Session Replay is disabled, no
+ * session is running, or the current session is not sampled for replay.
+ *
  * @example
  * ```ts
  * SessionReplay.getSessionReplayLink();

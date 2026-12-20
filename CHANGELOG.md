@@ -20,13 +20,15 @@
 
 - The welcome message is now disabled by default. Apps that set a welcome message mode are not affected.
 
-- On iOS, `Luciq.setReproStepsConfig` with the same mode for all report types now uses the native `setReproStepsMode`, so screenshots can be turned back on after being turned off.
+- On iOS, `Luciq.setReproStepsConfig` now sets one mode for all reports through the native `setReproStepsMode`, since the iOS SDK keeps one repro steps setting for every report. The mode is `all` if set, otherwise the first of `bug`, `sessionReplay` and `crash` that is set, otherwise `ReproStepsMode.enabled`. Defaults for types you don't set no longer turn screenshots off, and screenshots can be turned back on after being turned off.
+
+- **Breaking (iOS)**: `ReproStepsMode.enabled`, whether passed to `Luciq.setReproStepsConfig` or `Luciq.setReproStepsMode`, now captures screenshots for crash reports too, so crash reports can include screenshots of sensitive screens. Use `ReproStepsMode.enabledWithNoScreenshots` to keep steps without screenshots. Android is unchanged.
 
 ### Deprecated
 
 - Deprecate `Luciq.show`. Use `BugReporting.show()` instead.
 
-- Deprecate `Luciq.setReproStepsConfig`, `Luciq.setTrackUserSteps` and `SessionReplay.setUserStepsEnabled`. Use `Luciq.setReproStepsMode` instead. On iOS, report types may now share one repro steps setting, so a mode without screenshots passed to `setReproStepsConfig` for one type can turn screenshots off for all of them.
+- Deprecate `Luciq.setReproStepsConfig`, `Luciq.setTrackUserSteps` and `SessionReplay.setUserStepsEnabled`. Use `Luciq.setReproStepsMode` instead. On iOS, `setReproStepsConfig` applies one mode to all report types.
 
 - Deprecate `SessionReplay.setNetworkLogsEnabled`. Use `NetworkLogger.setEnabled` to turn network logs off for all reports.
 

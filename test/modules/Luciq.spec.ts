@@ -809,6 +809,33 @@ describe('Luciq Module', () => {
   });
 
   it.each([
+    [{}, ReproStepsMode.enabled],
+    [{ bug: ReproStepsMode.enabled }, ReproStepsMode.enabled],
+    [{ crash: ReproStepsMode.disabled }, ReproStepsMode.disabled],
+    [
+      { sessionReplay: ReproStepsMode.disabled, crash: ReproStepsMode.enabled },
+      ReproStepsMode.disabled,
+    ],
+    [
+      {
+        bug: ReproStepsMode.enabledWithNoScreenshots,
+        crash: ReproStepsMode.enabled,
+        sessionReplay: ReproStepsMode.enabled,
+      },
+      ReproStepsMode.enabledWithNoScreenshots,
+    ],
+    [{ all: ReproStepsMode.disabled, bug: ReproStepsMode.enabled }, ReproStepsMode.disabled],
+  ])('setReproStepsConfig on iOS should set one mode for all reports %#', (config, mode) => {
+    Platform.OS = 'ios';
+
+    Luciq.setReproStepsConfig(config);
+
+    expect(NativeLuciq.setReproStepsConfig).not.toBeCalled();
+    expect(NativeLuciq.setReproStepsMode).toBeCalledTimes(1);
+    expect(NativeLuciq.setReproStepsMode).toBeCalledWith(mode);
+  });
+
+  it.each([
     ['key', null],
     [null, 'value'],
     [null, null],
