@@ -32,6 +32,9 @@ export {
   APM,
   BugReporting,
   CrashReporting,
+  /**
+   * @deprecated Feature Requests is deprecated and will be removed in the next major release.
+   */
   FeatureRequests,
   NetworkLogger,
   SessionReplay,

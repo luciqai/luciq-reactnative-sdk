@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased](https://github.com/luciqai/luciq-reactnative-sdk/compare/v19.15.0...dev)
+
+### Deprecated
+
+- Deprecate the Feature Requests APIs: the `FeatureRequests` module (`FeatureRequests.show`, `FeatureRequests.setEnabled` and `FeatureRequests.setEmailFieldRequired`), the `ActionType` enum and `StringKey.requestFeatureDescription`. Feature Requests is deprecated and will be removed in the next major release.
+
 ## [19.15.0](https://github.com/luciqai/luciq-reactnative-sdk/compare/v19.13.0...v19.15.0)
 
 ### Added
