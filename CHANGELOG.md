@@ -22,7 +22,7 @@
 
 - On iOS, `Luciq.setReproStepsConfig` with the same mode for all report types now uses the native `setReproStepsMode`, so screenshots can be turned back on after being turned off.
 
-### Deprecated  
+### Deprecated
 
 - Deprecate `Luciq.show`. Use `BugReporting.show()` instead.
 
