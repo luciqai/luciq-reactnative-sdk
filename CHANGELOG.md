@@ -28,7 +28,7 @@
 
 - Deprecate `Luciq.setReproStepsConfig`, `Luciq.setTrackUserSteps` and `SessionReplay.setUserStepsEnabled`. Use `Luciq.setReproStepsMode` instead. On iOS, report types may now share one repro steps setting, so a mode without screenshots passed to `setReproStepsConfig` for one type can turn screenshots off for all of them.
 
-- Deprecate `SessionReplay.setNetworkLogsEnabled`. Use `NetworkLogger.setEnabled` to turn network logs off for all reports.
+- Deprecate `SessionReplay.setNetworkLogsEnabled`. On iOS, use `APM.setNetworkEnabledIOS(false)` to turn network logs off for all reports.
 
 - Deprecate `SessionReplay.setLuciqLogsEnabled`. Use `Luciq.setLuciqLogsEnabled` on iOS; there is no replacement on Android.
 

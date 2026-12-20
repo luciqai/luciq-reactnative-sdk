@@ -29,8 +29,8 @@ export const setEnabled = (isEnabled: boolean) => {
  * By default, network logs are enabled.
  *
  * @param isEnabled
- * @deprecated Scheduled for removal, and may have no effect on iOS. Use `NetworkLogger.setEnabled`
- * to turn network logs off for all reports.
+ * @deprecated Scheduled for removal. On iOS, use `APM.setNetworkEnabledIOS(false)` to turn network
+ * logs off for all reports.
  *
  * @example
  * ```ts
