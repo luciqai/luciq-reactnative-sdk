@@ -349,6 +349,14 @@ const handleInterceptionModeForIOS = (config: LuciqConfig) => {
  * Initializes Luciq with the given configuration.
  */
 const initializeNativeLuciq = (config: LuciqConfig) => {
+  const options = {
+    ...(config.ignoreAndroidSecureFlag != null && {
+      ignoreAndroidSecureFlag: config.ignoreAndroidSecureFlag,
+    }),
+    ...(config.locale != null && { locale: config.locale }),
+    ...(config.reproStepsMode != null && { reproStepsMode: config.reproStepsMode }),
+  };
+
   NativeLuciq.init(
     config.token,
     config.invocationEvents,
@@ -357,11 +365,7 @@ const initializeNativeLuciq = (config: LuciqConfig) => {
       config.networkInterceptionMode === NetworkInterceptionMode.native,
     config.codePushVersion,
     config.appVariant,
-    config.ignoreAndroidSecureFlag != null
-      ? {
-          ignoreAndroidSecureFlag: config.ignoreAndroidSecureFlag,
-        }
-      : undefined,
+    Object.keys(options).length > 0 ? options : undefined,
     config.overAirVersion,
   );
   Logger.debug(LuciqDebugTags.CORE, 'native init dispatched', {
@@ -443,6 +447,7 @@ export const setUserData = (data: string) => {
  * performed before encountering a bug or a crash. User steps are attached
  * with each report being sent.
  * @param isEnabled A boolean to set user steps tracking to being enabled or disabled.
+ * @deprecated Scheduled for removal. Use {@link setReproStepsMode} instead.
  */
 export const setTrackUserSteps = (isEnabled: boolean) => {
   Logger.debug(LuciqDebugTags.CORE, 'setTrackUserSteps', { isEnabled, platform: Platform.OS });
@@ -455,6 +460,7 @@ export const setTrackUserSteps = (isEnabled: boolean) => {
  * Sets whether LCQLog should also print to Xcode's console log or not.
  * @param printsToConsole A boolean to set whether printing to
  * Xcode's console is enabled or not.
+ * @deprecated Scheduled for removal with no replacement.
  */
 export const setLCQLogPrintsToConsole = (printsToConsole: boolean) => {
   Logger.debug(LuciqDebugTags.CORE, 'setLCQLogPrintsToConsole', {
@@ -694,6 +700,21 @@ export const logWarn = (message: string) => {
 };
 
 /**
+ * Enables or disables capturing the logs sent through the Luciq logging APIs (e.g. {@link logInfo})
+ * for Session Replay and every other report. Logs sent while disabled are dropped.
+ *
+ * iOS only, it has no effect on Android.
+ *
+ * @param isEnabled A boolean to enable/disable Luciq logs.
+ */
+export const setLuciqLogsEnabled = (isEnabled: boolean) => {
+  Logger.debug(LuciqDebugTags.CORE, 'setLuciqLogsEnabled', { isEnabled, platform: Platform.OS });
+  if (Platform.OS === 'ios') {
+    NativeLuciq.setLuciqLogsEnabled(isEnabled);
+  }
+};
+
+/**
  * Clear all Luciq logs, console logs, network logs and user steps.
  * @deprecated Scheduled for removal with no replacement.
  */
@@ -703,9 +724,34 @@ export const clearLogs = () => {
 };
 
 /**
+ * Sets one repro steps mode for all reports: bugs, crashes and Session Replay.
+ *
+ * - `enabled`: steps with screenshots, crash reports included.
+ * - `enabledWithNoScreenshots`: steps without screenshots.
+ * - `disabled`: no steps and no screenshots.
+ *
+ * Call it after {@link init}, or pass `reproStepsMode` to {@link init} to set it at launch.
+ *
+ * @param mode The repro steps mode.
+ *
+ * @example
+ * ```js
+ * Luciq.setReproStepsMode(ReproStepsMode.enabledWithNoScreenshots);
+ * ```
+ */
+export const setReproStepsMode = (mode: ReproStepsMode) => {
+  Logger.debug(LuciqDebugTags.CORE, 'setReproStepsMode', { mode });
+  NativeLuciq.setReproStepsMode(mode);
+};
+
+/**
  * Sets the repro steps mode for bugs and crashes.
  *
+ * On iOS, report types may share one setting: a mode without screenshots set for one type can turn
+ * screenshots off for all of them.
+ *
  * @param config The repro steps config.
+ * @deprecated Scheduled for removal. Use {@link setReproStepsMode} instead.
  *
  * @example
  * ```js
@@ -753,6 +799,8 @@ export const setUserAttribute = (key: string, value: string) => {
 /**
  * Returns the user attribute associated with a given key.
  * @param key The attribute key as string
+ * @deprecated Deprecated in the Android SDK and scheduled for removal with no replacement.
+ * Keep your own copy of the values you pass to {@link setUserAttribute}.
  */
 export const getUserAttribute = async (key: string): Promise<string | null> => {
   Logger.debug(LuciqDebugTags.CORE, 'getUserAttribute invoked', { key });
@@ -786,6 +834,8 @@ export const removeUserAttribute = (key: string) => {
 /**
  * Returns all user attributes.
  * set user attributes, or an empty dictionary if no user attributes have been set.
+ * @deprecated Deprecated in the Android SDK and scheduled for removal with no replacement.
+ * Keep your own copy of the values you pass to {@link setUserAttribute}.
  */
 export const getAllUserAttributes = async (): Promise<Record<string, string>> => {
   Logger.debug(LuciqDebugTags.CORE, 'getAllUserAttributes invoked');
@@ -808,6 +858,7 @@ export const clearAllUserAttributes = () => {
 /**
  * Shows the welcome message in a specific mode.
  * @param mode An enum to set the welcome message mode to live, or beta.
+ * @deprecated The welcome message is scheduled for removal with no replacement.
  */
 export const showWelcomeMessage = (mode: WelcomeMessageMode) => {
   Logger.debug(LuciqDebugTags.CORE, 'showWelcomeMessage', { mode });
@@ -815,8 +866,9 @@ export const showWelcomeMessage = (mode: WelcomeMessageMode) => {
 };
 
 /**
- * Sets the welcome message mode to live, beta or disabled.
+ * Sets the welcome message mode to live, beta or disabled. It is disabled by default.
  * @param mode An enum to set the welcome message mode to live, beta or disabled.
+ * @deprecated The welcome message is scheduled for removal with no replacement.
  */
 export const setWelcomeMessageMode = (mode: WelcomeMessageMode) => {
   Logger.debug(LuciqDebugTags.CORE, 'setWelcomeMessageMode', { mode });
@@ -881,6 +933,7 @@ export const removePrivateView = (viewRef: number | React.Component | React.Comp
 
 /**
  * Shows default Luciq prompt.
+ * @deprecated Scheduled for removal. Use `BugReporting.show()` instead.
  */
 export const show = () => {
   Logger.debug(LuciqDebugTags.CORE, 'show');

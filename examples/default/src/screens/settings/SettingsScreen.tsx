@@ -351,9 +351,7 @@ export const SettingsScreen: React.FC<NativeStackScreenProps<HomeStackParamList,
         <ListTile
           title="Disable Repro Steps"
           onPress={() => {
-            Luciq.setReproStepsConfig({
-              all: ReproStepsMode.disabled,
-            });
+            Luciq.setReproStepsMode(ReproStepsMode.disabled);
           }}
         />
 

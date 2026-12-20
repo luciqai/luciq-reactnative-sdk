@@ -1,6 +1,9 @@
 package ai.luciq.reactlibrary;
 
 
+import android.os.Handler;
+import android.os.Looper;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
@@ -24,6 +27,7 @@ import ai.luciq.reactlibrary.utils.MainThreadHandler;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class RNLuciqSessionReplayModule extends NativeSessionReplaySpec {
 
@@ -120,9 +124,23 @@ public class RNLuciqSessionReplayModule extends NativeSessionReplaySpec {
             @Override
             public void run() {
                 LuciqRNLogger.d(TAG, "[getSessionReplayLink] called");
+                // The callback may never fire, so resolve null after a timeout; settle the promise only once.
+                final AtomicBoolean settled = new AtomicBoolean(false);
+                final Handler handler = new Handler(Looper.getMainLooper());
+                final Runnable timeout = new Runnable() {
+                    @Override
+                    public void run() {
+                        if (!settled.compareAndSet(false, true)) return;
+                        LuciqRNLogger.d(TAG, "[getSessionReplayLink] timed out, resolving null");
+                        promise.resolve(null);
+                    }
+                };
+                handler.postDelayed(timeout, 10000);
                 SessionReplay.getSessionReplayLink(new OnSessionReplayLinkReady() {
                     @Override
                     public void onSessionReplayLinkReady(@Nullable String link) {
+                        if (!settled.compareAndSet(false, true)) return;
+                        handler.removeCallbacks(timeout);
                         LuciqRNLogger.d(TAG, "[getSessionReplayLink] success link=" + LuciqRNLogger.redactUrl(link));
                         promise.resolve(link);
                     }

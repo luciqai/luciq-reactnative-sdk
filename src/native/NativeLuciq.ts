@@ -37,6 +37,8 @@ export interface LuciqNativeModule extends NativeModule {
     appVariant?: string,
     options?: {
       ignoreAndroidSecureFlag?: boolean;
+      locale?: Locale;
+      reproStepsMode?: ReproStepsMode;
     },
     overAirVersion?: OverAirUpdate,
   ): void;
@@ -91,6 +93,7 @@ export interface LuciqNativeModule extends NativeModule {
   setNetworkLogBodyEnabled(isEnabled: boolean): void;
 
   // Repro Steps APIs //
+  setReproStepsMode(mode: ReproStepsMode): void;
   setReproStepsConfig(
     bugMode: ReproStepsMode,
     crashMode: ReproStepsMode,
@@ -109,6 +112,7 @@ export interface LuciqNativeModule extends NativeModule {
   logError(message: string): void;
   logWarn(message: string): void;
   clearLogs(): void;
+  setLuciqLogsEnabled(isEnabled: boolean): void; // iOS only
 
   // User APIs //
   identifyUser(email: string, name: string, id?: string): void;

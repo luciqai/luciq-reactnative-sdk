@@ -188,6 +188,26 @@ public class RNLuciqReactnativeModule extends NativeLuciqSpec {
                     builder.ignoreFlagSecure(map.getBoolean("ignoreAndroidSecureFlag"));
                 }
 
+                if (map != null && map.hasKey("locale")) {
+                    final Locale locale = parseLocale(map.getString("locale"));
+                    if (Luciq.isBuilt()) {
+                        Luciq.setLocale(locale);
+                    } else {
+                        builder.setLocale(locale);
+                    }
+                }
+
+                if (map != null && map.hasKey("reproStepsMode")) {
+                    final Integer reproStepsMode = ArgsRegistry.reproModes.get(map.getString("reproStepsMode"));
+                    if (reproStepsMode != null) {
+                        if (Luciq.isBuilt()) {
+                            Luciq.setReproStepsMode(reproStepsMode);
+                        } else {
+                            builder.setReproStepsMode(reproStepsMode);
+                        }
+                    }
+                }
+
                 if (codePushVersion != null) {
                     if (Luciq.isBuilt()) {
                         Luciq.setCodePushVersion(codePushVersion);
@@ -305,15 +325,18 @@ public class RNLuciqReactnativeModule extends NativeLuciqSpec {
             public void run() {
                 LuciqRNLogger.d(LuciqRNDebugTags.CORE, "[setLocale] called luciqLocale=" + luciqLocale);
                 try {
-                    final LuciqLocale parsedLocale = ArgsRegistry.locales
-                            .getOrDefault(luciqLocale, LuciqLocale.ENGLISH);
-                    final Locale locale = new Locale(parsedLocale.getCode(), parsedLocale.getCountry());
-                    Luciq.setLocale(locale);
+                    Luciq.setLocale(parseLocale(luciqLocale));
                 } catch (Exception e) {
                     LuciqRNLogger.e(LuciqRNDebugTags.CORE, "[setLocale] failed", e);
                 }
             }
         });
+    }
+
+    private static Locale parseLocale(final String luciqLocale) {
+        final LuciqLocale parsedLocale = ArgsRegistry.locales
+                .getOrDefault(luciqLocale, LuciqLocale.ENGLISH);
+        return new Locale(parsedLocale.getCode(), parsedLocale.getCountry());
     }
 
     /**
@@ -973,6 +996,31 @@ public class RNLuciqReactnativeModule extends NativeLuciqSpec {
         });
     }
 
+    /**
+     * Sets one repro steps mode for all reports: bugs, crashes and Session Replay.
+     *
+     * @param mode The repro steps mode.
+     */
+    @ReactMethod
+    public void setReproStepsMode(final String mode) {
+        MainThreadHandler.runOnMainThread(new Runnable() {
+            @Override
+            public void run() {
+                LuciqRNLogger.d(LuciqRNDebugTags.CORE, "[setReproStepsMode] called mode=" + mode);
+                final Integer parsedMode = ArgsRegistry.reproModes.get(mode);
+                if (parsedMode == null) {
+                    LuciqRNLogger.w(LuciqRNDebugTags.CORE, "[setReproStepsMode] ignored: unknown mode=" + mode);
+                    return;
+                }
+                try {
+                    Luciq.setReproStepsMode(parsedMode);
+                } catch (Exception e) {
+                    LuciqRNLogger.e(LuciqRNDebugTags.CORE, "[setReproStepsMode] failed", e);
+                }
+            }
+        });
+    }
+
     @ReactMethod
     public void setReproStepsConfig(final String bugMode, final String crashMode, final String sessionReplayMode) {
         MainThreadHandler.runOnMainThread(new Runnable() {
@@ -1519,6 +1567,9 @@ public class RNLuciqReactnativeModule extends NativeLuciqSpec {
 
     @ReactMethod
     public void setLCQLogPrintsToConsole(final boolean printsToConsole) {}
+
+    @ReactMethod
+    public void setLuciqLogsEnabled(final boolean isEnabled) {}
 
     @ReactMethod
     public void setNetworkLoggingEnabled(final boolean isEnabled) {}

@@ -64,6 +64,8 @@
 
 - (void)logVerbose:(NSString *)log;
 
+- (void)setReproStepsMode:(LCQUserStepsMode)mode;
+
 - (void)setReproStepsConfig:(LCQUserStepsMode)bugMode:(LCQUserStepsMode)crashMode:(LCQUserStepsMode)sessionReplayMode;
 
 - (void)setUserAttribute:(NSString *)key withValue:(NSString *)value;
@@ -103,6 +105,7 @@
 - (void)logWarn:(NSString *)log;
 - (void)logError:(NSString *)log;
 - (void)clearLogs;
+- (void)setLuciqLogsEnabled:(BOOL)isEnabled;
 
 /*
  +------------------------------------------------------------------------+

@@ -10,9 +10,11 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockConstruction;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import android.os.Handler;
 import android.os.Looper;
 
 import com.facebook.react.bridge.Arguments;
@@ -29,6 +31,7 @@ import ai.luciq.reactlibrary.utils.MainThreadHandler;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -119,16 +122,39 @@ public class RNLuciqSessionReplayModuleTest {
                     callback.onSessionReplayLinkReady(link);
                     return callback;
                 });
-        sessionReplayModule.getSessionReplayLink(promise);
+        try (MockedConstruction<Handler> mockHandler = mockConstruction(Handler.class)) {
+            sessionReplayModule.getSessionReplayLink(promise);
 
+            Handler handler = mockHandler.constructed().get(0);
+            ArgumentCaptor<Runnable> timeout = ArgumentCaptor.forClass(Runnable.class);
+            verify(handler).postDelayed(timeout.capture(), eq(10000L));
+            verify(handler).removeCallbacks(timeout.getValue());
+
+            // A late timeout must not resolve the promise a second time.
+            timeout.getValue().run();
+        }
 
         mockSessionReplay.verify(() -> SessionReplay.getSessionReplayLink(any()));
         mockSessionReplay.verifyNoMoreInteractions();
 
-
+        verify(promise, times(1)).resolve(any());
         verify(promise).resolve(link);
+    }
 
+    @Test
+    public void testGetSessionReplayLinkResolvesNullOnTimeout() {
+        Promise promise = mock(Promise.class);
 
+        try (MockedConstruction<Handler> mockHandler = mockConstruction(Handler.class)) {
+            sessionReplayModule.getSessionReplayLink(promise);
+
+            Handler handler = mockHandler.constructed().get(0);
+            ArgumentCaptor<Runnable> timeout = ArgumentCaptor.forClass(Runnable.class);
+            verify(handler).postDelayed(timeout.capture(), eq(10000L));
+            timeout.getValue().run();
+        }
+
+        verify(promise).resolve(null);
     }
 
     @Test

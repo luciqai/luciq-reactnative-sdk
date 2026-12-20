@@ -70,6 +70,16 @@ RCT_EXPORT_METHOD(init:(NSString *)token
              invocationEvents:invocationEvents
                debugLogsLevel:sdkDebugLogsLevel
  useNativeNetworkInterception:useNativeNetworkInterception];
+
+    if (options[@"locale"] != nil) {
+        [Luciq setLocale:(LCQLocale)[options[@"locale"] integerValue]];
+    }
+
+    // Calls made before the SDK starts are dropped.
+    if (options[@"reproStepsMode"] != nil) {
+        [Luciq setReproStepsMode:(LCQUserStepsMode)[options[@"reproStepsMode"] integerValue]];
+    }
+
     [LuciqRNLogger d:[LuciqRNDebugTags core] format:@"[init] SDK build complete"];
 }
 
@@ -88,8 +98,18 @@ RCT_EXPORT_METHOD(setAppVariant:(NSString *)appVariant) {
     Luciq.appVariant = appVariant;
 }
 
+RCT_EXPORT_METHOD(setReproStepsMode:(LCQUserStepsMode)mode) {
+    [LuciqRNLogger d:[LuciqRNDebugTags core] format:@"[setReproStepsMode] called mode=%ld", (long)mode];
+    [Luciq setReproStepsMode:mode];
+}
+
 RCT_EXPORT_METHOD(setReproStepsConfig:(LCQUserStepsMode)bugMode :(LCQUserStepsMode)crashMode:(LCQUserStepsMode)sessionReplayMode) {
     [LuciqRNLogger d:[LuciqRNDebugTags core] format:@"[setReproStepsConfig] called bugMode=%ld crashMode=%ld sessionReplayMode=%ld", (long)bugMode, (long)crashMode, (long)sessionReplayMode];
+    // Once screenshots are turned off, setting the mode per issue type doesn't turn them back on.
+    if (bugMode == crashMode && crashMode == sessionReplayMode) {
+        [Luciq setReproStepsMode:bugMode];
+        return;
+    }
     [Luciq setReproStepsFor:LCQIssueTypeBug withMode:bugMode];
     [Luciq setReproStepsFor:LCQIssueTypeAllCrashes withMode:crashMode];
     [Luciq setReproStepsFor:LCQIssueTypeSessionReplay withMode:sessionReplayMode];
@@ -480,6 +500,11 @@ RCT_EXPORT_METHOD(logError:(NSString *)log) {
 RCT_EXPORT_METHOD(clearLogs) {
     [LuciqRNLogger d:[LuciqRNDebugTags core] format:@"[clearLogs] called"];
     [LCQLog clearAllLogs];
+}
+
+RCT_EXPORT_METHOD(setLuciqLogsEnabled:(BOOL)isEnabled) {
+    [LuciqRNLogger d:[LuciqRNDebugTags core] format:@"[setLuciqLogsEnabled] called isEnabled=%@", (isEnabled ? @"YES" : @"NO")];
+    Luciq.luciqLogsEnabled = isEnabled;
 }
 
 RCT_EXPORT_METHOD(setSessionProfilerEnabled:(BOOL)sessionProfilerEnabled) {

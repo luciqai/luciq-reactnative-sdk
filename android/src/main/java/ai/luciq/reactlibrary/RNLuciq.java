@@ -10,12 +10,14 @@ import ai.luciq.apm.APM;
 import ai.luciq.library.Luciq;
 import ai.luciq.library.LogLevel;
 import ai.luciq.library.Platform;
+import ai.luciq.library.ReproMode;
 import ai.luciq.library.invocation.LuciqInvocationEvent;
 import ai.luciq.reactlibrary.utils.LuciqRNDebugTags;
 import ai.luciq.reactlibrary.utils.LuciqRNLogger;
 import ai.luciq.reactlibrary.utils.LuciqUtil;
 
 import java.lang.reflect.Method;
+import java.util.Locale;
 
 public class RNLuciq {
 
@@ -193,6 +195,16 @@ public class RNLuciq {
 
         private Boolean ignoreFlagSecure;
 
+        /**
+         * The locale to start the SDK with instead of the device's locale.
+         */
+        private Locale locale;
+
+        /**
+         * The repro steps mode for all reports.
+         */
+        private Integer reproStepsMode;
+
 
         /**
          * Initialize Luciq SDK with application token
@@ -284,6 +296,26 @@ public class RNLuciq {
         }
 
         /**
+         * Sets the locale to start the SDK with instead of the device's locale.
+         *
+         * @param locale the locale to start the SDK with.
+         */
+        public Builder setLocale(Locale locale) {
+            this.locale = locale;
+            return this;
+        }
+
+        /**
+         * Sets one repro steps mode for all reports: bugs, crashes and Session Replay.
+         *
+         * @param reproStepsMode The repro steps mode. Choose from {@link ReproMode} constants.
+         */
+        public Builder setReproStepsMode(@ReproMode int reproStepsMode) {
+            this.reproStepsMode = reproStepsMode;
+            return this;
+        }
+
+        /**
          * Builds the Luciq instance with the provided configurations.
          */
         public void build() {
@@ -304,6 +336,14 @@ public class RNLuciq {
 
                 if (ignoreFlagSecure != null) {
                     luciqBuilder.ignoreFlagSecure(ignoreFlagSecure);
+                }
+
+                if (locale != null) {
+                    luciqBuilder.setLocale(locale);
+                }
+
+                if (reproStepsMode != null) {
+                    luciqBuilder.setReproStepsMode(reproStepsMode);
                 }
 
                if (overAirVersion != null ) {

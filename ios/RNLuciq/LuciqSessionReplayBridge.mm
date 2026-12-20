@@ -50,9 +50,22 @@ RCT_EXPORT_METHOD(setUserStepsEnabled:(BOOL)isEnabled) {
 RCT_EXPORT_METHOD(getSessionReplayLink:
     (RCTPromiseResolveBlock) resolve :(RCTPromiseRejectBlock)reject) {
     [LuciqRNLogger d:[LuciqRNDebugTags sessionReplay] format:@"[getSessionReplayLink] called"];
-    NSString *link = LCQSessionReplay.sessionReplayLink;
-    [LuciqRNLogger d:[LuciqRNDebugTags sessionReplay] format:@"[getSessionReplayLink] success result=%@", [LuciqRNLogger redactURL:link]];
-    resolve(link);
+    // The handler may run on any thread, so settle the promise on the main queue and only once.
+    __block BOOL settled = NO;
+    [LCQSessionReplay getSessionReplayLinkWithCompletionHandler:^(NSString * _Nullable link) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (settled) return;
+            settled = YES;
+            [LuciqRNLogger d:[LuciqRNDebugTags sessionReplay] format:@"[getSessionReplayLink] success result=%@", [LuciqRNLogger redactURL:link]];
+            resolve(link);
+        });
+    }];
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(10 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        if (settled) return;
+        settled = YES;
+        [LuciqRNLogger d:[LuciqRNDebugTags sessionReplay] format:@"[getSessionReplayLink] timed out, resolving nil"];
+        resolve(nil);
+    });
 }
 
 - (NSArray<NSDictionary *> *)getNetworkLogsArray:

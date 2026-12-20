@@ -22,6 +22,7 @@ export interface BugReportingNativeModule extends NativeModule {
   // Essential APIs //
   setEnabled(isEnabled: boolean): void;
   show(type: ReportType, options: InvocationOption[]): void;
+  showPrompt(): void;
 
   // Customization APIs //
   setInvocationEvents(events: InvocationEvent[]): void;

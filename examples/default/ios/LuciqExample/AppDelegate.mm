@@ -2,6 +2,7 @@
 #import <GoogleMaps/GoogleMaps.h>
 
 #import <React/RCTBundleURLProvider.h>
+#import <React/RCTConstants.h>
 #import "RNCConfig.h"
 
 @implementation AppDelegate
@@ -41,6 +42,35 @@
 - (BOOL)concurrentRootEnabled
 {
   return true;
+}
+
+@end
+
+// iOS 27 requires UIScene lifecycle. RCTAppDelegate creates the window before any scene
+// exists, so attach that window to the scene once it connects.
+@interface SceneDelegate : UIResponder <UIWindowSceneDelegate>
+@property (nonatomic, strong) UIWindow *window;
+@end
+
+@implementation SceneDelegate
+
+- (void)scene:(UIScene *)scene
+    willConnectToSession:(UISceneSession *)session
+                 options:(UISceneConnectionOptions *)connectionOptions
+{
+  AppDelegate *appDelegate = (AppDelegate *)UIApplication.sharedApplication.delegate;
+  self.window = appDelegate.window;
+  self.window.windowScene = (UIWindowScene *)scene;
+  [self.window makeKeyAndVisible];
+}
+
+- (void)windowScene:(UIWindowScene *)windowScene
+    didUpdateCoordinateSpace:(id<UICoordinateSpace>)previousCoordinateSpace
+        interfaceOrientation:(UIInterfaceOrientation)previousInterfaceOrientation
+             traitCollection:(UITraitCollection *)previousTraitCollection
+{
+  [[NSNotificationCenter defaultCenter] postNotificationName:RCTWindowFrameDidChangeNotification
+                                                      object:UIApplication.sharedApplication.delegate];
 }
 
 @end

@@ -18,6 +18,7 @@ import android.app.Application;
 import ai.luciq.library.Luciq;
 import ai.luciq.library.LogLevel;
 import ai.luciq.library.Platform;
+import ai.luciq.library.ReproMode;
 import ai.luciq.library.invocation.LuciqInvocationEvent;
 import ai.luciq.reactlibrary.util.GlobalMocks;
 import ai.luciq.reactlibrary.util.MockReflected;
@@ -27,6 +28,8 @@ import org.junit.Before;
 import org.junit.Test;
 import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
+
+import java.util.Locale;
 
 
 public class RNLuciqTest {
@@ -102,6 +105,26 @@ public class RNLuciqTest {
         sut.init(mContext, token, null, appVariant, invocationEvents);
 
         verify(sut).init(mContext, token, defaultLogLevel, null, appVariant, null,invocationEvents);
+        mLuciqBuilder.close();
+    }
+
+    @Test
+    public void testBuilderSetsLocaleAndReproStepsMode() {
+        MockedConstruction<Luciq.Builder> mLuciqBuilder = mockConstruction(
+                Luciq.Builder.class, (mock, context) -> {
+                    when(mock.setInvocationEvents(any())).thenReturn(mock);
+                    when(mock.setSdkDebugLogsLevel(anyInt())).thenReturn(mock);
+                });
+
+        new RNLuciq.Builder(mContext, "fde....", LuciqInvocationEvent.SHAKE)
+                .setLocale(Locale.FRENCH)
+                .setReproStepsMode(ReproMode.Disable)
+                .build();
+
+        Luciq.Builder builder = mLuciqBuilder.constructed().get(0);
+        verify(builder).setLocale(Locale.FRENCH);
+        verify(builder).setReproStepsMode(ReproMode.Disable);
+        verify(builder).build();
         mLuciqBuilder.close();
     }
 

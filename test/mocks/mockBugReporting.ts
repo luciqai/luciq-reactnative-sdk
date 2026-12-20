@@ -13,6 +13,7 @@ const mockBugReporting: BugReportingNativeModule = {
   setExtendedBugReportMode: jest.fn(),
   setReportTypes: jest.fn(),
   show: jest.fn(),
+  showPrompt: jest.fn(),
   setOnInvokeHandler: jest.fn(),
   unsetOnInvokeHandler: jest.fn(),
   setOnSDKDismissedHandler: jest.fn(),

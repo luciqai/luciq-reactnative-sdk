@@ -63,9 +63,9 @@
 
     RCTPromiseRejectBlock reject = ^(NSString *code, NSString *message, NSError *error) {
     };
-    OCMStub([self.mSessionReplay sessionReplayLink]).andReturn(link);
+    OCMStub([self.mSessionReplay getSessionReplayLinkWithCompletionHandler:([OCMArg invokeBlockWithArgs:link, nil])]);
     [self.bridge getSessionReplayLink:resolve :reject];
-    OCMVerify([self.mSessionReplay sessionReplayLink]);
+    OCMVerify([self.mSessionReplay getSessionReplayLinkWithCompletionHandler:[OCMArg any]]);
     [self waitForExpectations:@[expectation] timeout:5.0];
 }
 

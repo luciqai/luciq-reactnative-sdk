@@ -29,6 +29,8 @@ export const setEnabled = (isEnabled: boolean) => {
  * By default, network logs are enabled.
  *
  * @param isEnabled
+ * @deprecated Scheduled for removal. On iOS, use `APM.setNetworkEnabledIOS(false)` to turn network
+ * logs off for all reports.
  *
  * @example
  * ```ts
@@ -46,6 +48,8 @@ export const setNetworkLogsEnabled = (isEnabled: boolean) => {
  * By default, Luciq logs are enabled.
  *
  * @param isEnabled
+ * @deprecated Scheduled for removal, and may have no effect on iOS. Use `Luciq.setLuciqLogsEnabled`
+ * on iOS; there is no replacement on Android.
  *
  * @example
  * ```ts
@@ -63,6 +67,8 @@ export const setLuciqLogsEnabled = (isEnabled: boolean) => {
  * By default, user steps are enabled.
  *
  * @param isEnabled
+ * @deprecated Scheduled for removal, and may have no effect on iOS. Use `Luciq.setReproStepsMode`,
+ * which applies to all reports.
  *
  * @example
  * ```ts
@@ -76,6 +82,9 @@ export const setUserStepsEnabled = (isEnabled: boolean) => {
 
 /**
  * Retrieves current session's replay link.
+ *
+ * Resolves to `null` when there is no link: the SDK has not started, Session Replay is disabled, no
+ * session is running, or the current session is not sampled for replay.
  *
  * @example
  * ```ts
@@ -94,7 +103,8 @@ export const getSessionReplayLink = async (): Promise<string> => {
  * Set a callback for whether this session should sync
  *
  * @param handler
-
+ * @deprecated Scheduled for removal with no replacement. On iOS, the callback may not be called.
+ *
  * @example
  * ```ts
  * SessionReplay.setSyncCallback((metadata) => {

@@ -498,6 +498,24 @@ public class RNLuciqBugReportingModule extends NativeLuciqBugReportingSpec {
     }
 
     /**
+     * Shows the bug reporting prompt.
+     */
+    @ReactMethod
+    public void showPrompt() {
+        MainThreadHandler.runOnMainThread(new Runnable() {
+            @Override
+            public void run() {
+                LuciqRNLogger.d(LuciqRNDebugTags.BUG_REPORTING, "[showPrompt] called");
+                try {
+                    BugReporting.show();
+                } catch (Exception e) {
+                    LuciqRNLogger.e(LuciqRNDebugTags.BUG_REPORTING, "[showPrompt] failed", e);
+                }
+            }
+        });
+    }
+
+    /**
     * Adds a disclaimer text within the bug reporting form, which can include hyperlinked text.
     * @param text String text.
     */

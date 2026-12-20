@@ -17,7 +17,6 @@ import Luciq, {
   ScreenshotQuality,
   SessionMetadata,
   SessionReplay,
-  WelcomeMessageMode,
 } from '@luciq/react-native';
 import { NativeBaseProvider } from 'native-base';
 
@@ -60,11 +59,10 @@ export const App: React.FC = () => {
         invocationEvents: [InvocationEvent.floatingButton],
         debugLogsLevel: LogLevel.verbose,
         networkInterceptionMode: NetworkInterceptionMode.javascript,
+        reproStepsMode: ReproStepsMode.enabled,
       });
 
       CrashReporting.setNDKCrashesEnabled(true);
-      Luciq.setWelcomeMessageMode(WelcomeMessageMode.disabled);
-      Luciq.setReproStepsConfig({ all: ReproStepsMode.enabled });
       Luciq.enableAutoMasking([AutoMaskingType.none]);
 
       Luciq.setWebViewMonitoringEnabled(true);
