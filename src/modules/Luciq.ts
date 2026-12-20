@@ -747,9 +747,8 @@ export const setReproStepsMode = (mode: ReproStepsMode) => {
 /**
  * Sets the repro steps mode for bugs and crashes.
  *
- * On iOS, all report types share one setting, so one mode is applied to every report. It is `all` if
- * set, otherwise the first of `bug`, `sessionReplay` and `crash` that is set, otherwise
- * `ReproStepsMode.enabled`. `ReproStepsMode.enabled` captures screenshots for crash reports too.
+ * On iOS, report types may share one setting: a mode without screenshots set for one type can turn
+ * screenshots off for all of them.
  *
  * @param config The repro steps config.
  * @deprecated Scheduled for removal. Use {@link setReproStepsMode} instead.
@@ -764,18 +763,6 @@ export const setReproStepsMode = (mode: ReproStepsMode) => {
  * ```
  */
 export const setReproStepsConfig = (config: ReproConfig) => {
-  if (Platform.OS === 'ios') {
-    // The iOS SDK keeps one repro steps setting for every report, and a mode without screenshots
-    // for any type turns them off for all. Apply only the caller's own choice, so a default for an
-    // unset type (crash: enabledWithNoScreenshots) can't override it.
-    const mode =
-      config.all ?? config.bug ?? config.sessionReplay ?? config.crash ?? ReproStepsMode.enabled;
-
-    Logger.debug(LuciqDebugTags.CORE, 'setReproStepsConfig', { mode });
-    NativeLuciq.setReproStepsMode(mode);
-    return;
-  }
-
   let bug = config.bug ?? ReproStepsMode.enabled;
   let crash = config.crash ?? ReproStepsMode.enabledWithNoScreenshots;
   let sessionReplay = config.sessionReplay ?? ReproStepsMode.enabled;
