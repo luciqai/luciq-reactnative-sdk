@@ -107,6 +107,7 @@ export enum DismissType {
 
 /**
  * Types of possible actions inside Feature Requests.
+ * @deprecated Feature Requests is deprecated and will be removed in the next major release.
  */
 export enum ActionType {
   all = constants.allActions,
@@ -221,6 +222,9 @@ export enum StringKey {
   reproStepsListHeader = constants.reproStepsListHeader,
   reproStepsListItemNumberingTitle = constants.reproStepsListItemNumberingTitle,
   reproStepsProgressDialogBody = constants.reproStepsProgressDialogBody,
+  /**
+   * @deprecated Feature Requests is deprecated and will be removed in the next major release.
+   */
   requestFeatureDescription = constants.requestFeatureDescription,
   screenRecording = constants.screenRecording,
   screenshotHeaderTitle = constants.screenshotHeaderTitle,
