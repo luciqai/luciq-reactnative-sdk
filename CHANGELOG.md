@@ -6,6 +6,10 @@
 
 - Deprecate the Feature Requests APIs: the `FeatureRequests` module (`FeatureRequests.show`, `FeatureRequests.setEnabled` and `FeatureRequests.setEmailFieldRequired`), the `ActionType` enum and `StringKey.requestFeatureDescription`. Feature Requests is deprecated and will be removed in the next major release.
 
+### Fixed
+
+- Fix a crash at launch (`Library not loaded: @rpath/LuciqSDK.framework/LuciqSDK`) on iOS when linking Luciq through Swift Package Manager (`LUCIQ_USE_SPM=1`). Swift Package Manager now requires React Native 0.89 or later; on older versions, which can't embed the framework in the app, `pod install` shows a warning and links Luciq through CocoaPods, so your `Podfile` needs the two lines from the installation steps in the README.
+
 ## [19.15.0](https://github.com/luciqai/luciq-reactnative-sdk/compare/v19.13.0...v19.15.0)
 
 ### Added
