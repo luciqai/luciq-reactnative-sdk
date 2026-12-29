@@ -81,7 +81,7 @@ Our intelligent AI agents help you capture rich, contextual data for every issue
 
    `addScreenRecordingBugReportingPermission` is optional — when `true`, the plugin adds the iOS microphone & photo-library usage descriptions and the Android `FOREGROUND_SERVICE_MEDIA_PROJECTION` permission required for screen recording in bug reports.
 
-3. **iOS only.** The Luciq iOS SDK version this release pins is not on CocoaPods trunk, so your `ios/Podfile` has to link it. Add these two lines (not needed when you link Luciq through Swift Package Manager):
+3. **iOS only.** The Luciq iOS SDK version this release pins is not on CocoaPods trunk, so your `ios/Podfile` has to link it. Add these two lines (not needed when you link Luciq through Swift Package Manager on React Native 0.89 or later):
 
    ```ruby
    # At the top of the Podfile:
